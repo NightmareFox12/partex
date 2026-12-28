@@ -3,12 +3,12 @@
 Qué está hecho, qué sigue y qué falta decidir. El alcance completo está en [PLAN.md](PLAN.md).
 
 **Última actualización:** 28/12/2026
-**Etapa actual:** Fase 1, solo la parte visual. Todavía no hay base de datos ni API.
+**Etapa actual:** Fase 1. Parte visual lista y base de datos empezada; todavía no hay API.
 
 ## Siguiente paso
 
-- [ ] **Supabase:** revisar qué hay en el proyecto, decidir qué se borra y crear las primeras tablas (sucursales, depósitos, usuarios, roles y permisos).
-  - Hace falta: la URL del proyecto y un `.env`. **Antes de crearlo, agregar `.env` al `.gitignore`**, porque hoy no está.
+- [ ] Comprobar que Supabase aplicó la primera migración (inicio del proyecto → "Last migration").
+- [ ] Decidir quién maneja el login (ver "Por decidir") y conectarlo.
 
 ## Hecho
 
@@ -21,6 +21,10 @@ Qué está hecho, qué sigue y qué falta decidir. El alcance completo está en 
 - [x] Sidebar colapsable, header y menú de cuenta con cambio de tema y cerrar sesión.
 - [x] 4 tarjetas de resumen, 6 gráficas y tabla de repuestos por reponer, con período de 7 o 30 días.
 - [x] Arrastrar para ordenar, en dos zonas que no se mezclan. Incluye aviso, ayuda en "?" y restablecer.
+
+### Base de datos
+- [x] Primera migración escrita y probada en local: sucursales, depósitos, usuarios, roles y permisos. Las tablas nacen cerradas para la API pública (RLS sin políticas).
+- [x] `.env` ignorado por git.
 
 ### General
 - [x] Rutas con React Router: `/login`, `/app` y página 404. `/` lleva a `/app` hasta que exista la landing.
@@ -45,7 +49,8 @@ La protección de `/app` solo decide qué pantalla se ve. La seguridad real la d
 - **La base de datos se puede cambiar con libertad** durante el desarrollo: borrar, editar y rehacer tablas.
 - **Edge Functions de Supabase permitidas** cuando hagan falta. Anotar aquí cada una que se cree, porque el VPS del cliente tendrá que poder ejecutarla.
 - **Colores:** se usan los del theme de shadcn (`frontend/src/index.css`), sin pintar a mano.
-- **Commits sin co-autor.**
+- **Commits:** máximo 5 archivos por tanda, con mensajes descriptivos y sin co-autor.
+- **Cambios de base de datos:** siempre como archivo nuevo en `supabase/migrations/`; no se edita una migración ya aplicada.
 
 ## Por decidir
 
