@@ -37,10 +37,10 @@ export type Widget = {
   content: ReactNode
 }
 
-// Con mouse manda el puntero; con teclado, el widget más cercano.
+// Con puntero solo cuenta lo que está debajo: soltar fuera de la zona cancela.
+// Con teclado no hay puntero y se usa el widget más cercano.
 const detectCollision: CollisionDetection = (args) => {
-  const hits = pointerWithin(args)
-  return hits.length ? hits : closestCenter(args)
+  return args.pointerCoordinates ? pointerWithin(args) : closestCenter(args)
 }
 
 function SortableWidget({ widget }: { widget: Widget }) {

@@ -72,7 +72,8 @@ export function DashboardHelp({ onReset }: { onReset: () => void }) {
         <DialogHeader>
           <DialogTitle>Cómo ordenar tu panel</DialogTitle>
           <DialogDescription>
-            Puedes poner las tarjetas y gráficas en el orden que prefieras.
+            Las tarjetas del resumen se ordenan entre ellas, y las gráficas
+            entre ellas.
           </DialogDescription>
         </DialogHeader>
         <ol className="flex list-decimal flex-col gap-2 ps-5">
@@ -82,7 +83,8 @@ export function DashboardHelp({ onReset }: { onReset: () => void }) {
             la esquina de una tarjeta o gráfica.
           </li>
           <li>
-            Arrástrala hasta el lugar de otra, que se marcará con un borde.
+            Arrástrala hasta el lugar de otra de su misma sección, que se
+            marcará con un borde.
           </li>
           <li>Suéltala. El orden queda guardado en este navegador.</li>
         </ol>

@@ -17,6 +17,32 @@ const PAYMENT_SHARE = [
   { name: "Efectivo Bs", share: 0.06 },
 ]
 
+const CATEGORY_SHARE = [
+  { name: "Frenos", share: 0.29 },
+  { name: "Motor", share: 0.25 },
+  { name: "Filtros y aceites", share: 0.21 },
+  { name: "Suspensión", share: 0.15 },
+  { name: "Eléctrico", share: 0.1 },
+]
+
+const CHANNEL_SHARE = [
+  { name: "Mostrador", share: 0.62 },
+  { name: "Reserva web", share: 0.23 },
+  { name: "WhatsApp", share: 0.15 },
+]
+
+/** Reparte un total; la última fila absorbe el redondeo para que cuadre. */
+function split(total: number, shares: { name: string; share: number }[]) {
+  let rest = total
+  return shares.map(({ name, share }, i) => {
+    const part = i === shares.length - 1 ? rest : Math.round(total * share)
+    rest -= part
+    return { name, total: part }
+  })
+}
+
+const WEEK = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"]
+
 export type DaySales = { date: Date; total: number; branches: number[] }
 
 const DAYS: DaySales[] = Array.from({ length: 60 }, (_, i) => {
@@ -50,10 +76,13 @@ export function getSummary(period: Period) {
       name,
       total: days.reduce((acc, d) => acc + d.branches[b], 0),
     })).sort((a, b) => b.total - a.total),
-    byPayment: PAYMENT_SHARE.map(({ name, share }) => ({
-      name,
-      total: Math.round(sales * share),
-    })),
+    byPayment: split(sales, PAYMENT_SHARE),
+    byCategory: split(sales, CATEGORY_SHARE),
+    byChannel: split(sales, CHANNEL_SHARE),
+    byWeekday: WEEK.map((day, i) => {
+      const matches = days.filter((d) => (d.date.getDay() + 6) % 7 === i)
+      return { day, average: Math.round(sum(matches) / matches.length) }
+    }),
   }
 }
 
