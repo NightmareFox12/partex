@@ -16,6 +16,7 @@ export function NotFoundPage() {
         srcSet={`${PHOTO}&w=960 960w, ${PHOTO}&w=1920 1920w, ${PHOTO}&w=2560 2560w`}
         sizes="100vw"
         alt=""
+        draggable={false}
         className="absolute inset-0 -z-10 size-full translate-x-[0.6%] scale-[1.015] object-cover portrait:my-auto portrait:aspect-video portrait:h-auto portrait:mask-y-from-70%"
       />
       {/* Las dos mitades se separan según el alto de la foto, para que el

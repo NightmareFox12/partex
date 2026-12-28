@@ -46,6 +46,7 @@ export function LoginSlideshow({ className }: { className?: string }) {
               key={src}
               src={src}
               alt=""
+              draggable={false}
               // "lazy" evita descargarlas en móvil, donde el panel no se ve.
               loading="lazy"
               className={cn(
