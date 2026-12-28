@@ -7,6 +7,7 @@ import { SalesChart } from "@/components/admin/sales-chart"
 import { PieBreakdown } from "@/components/admin/pie-breakdown"
 import { WeekdayChart } from "@/components/admin/weekday-chart"
 import { WidgetGrid, type Widget } from "@/components/admin/widget-grid"
+import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
@@ -179,7 +180,10 @@ export default function AdminPage() {
   return (
     <div className="mx-auto flex w-full max-w-7xl flex-col gap-4 p-4 md:p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-heading text-2xl font-semibold">Panel</h1>
+        <div className="flex items-center gap-3">
+          <h1 className="font-heading text-2xl font-semibold">Panel</h1>
+          <Badge variant="outline">Datos de ejemplo</Badge>
+        </div>
         <div className="flex items-center gap-1">
           <div role="group" aria-label="Período" className="flex gap-1">
             {PERIODS.map((days) => (

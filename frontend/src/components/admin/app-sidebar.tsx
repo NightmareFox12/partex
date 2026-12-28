@@ -5,6 +5,7 @@ import {
   IconLayoutDashboard,
   IconLogout,
   IconPackages,
+  IconBuildingStore,
   IconUserShield,
 } from "@tabler/icons-react"
 import { NavLink, useLocation } from "react-router"
@@ -21,6 +22,22 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar"
+import { hasPermission, type Session } from "@/lib/session"
+
+const PAGES = [
+  {
+    label: "Panel",
+    path: "/app",
+    permission: "dashboard.view",
+    icon: IconLayoutDashboard,
+  },
+  {
+    label: "Sucursales",
+    path: "/app/branches",
+    permission: "branches.view",
+    icon: IconBuildingStore,
+  },
+]
 
 const UPCOMING = [
   { label: "Repuestos", icon: IconEngine },
@@ -30,8 +47,15 @@ const UPCOMING = [
   { label: "Usuarios y roles", icon: IconUserShield },
 ]
 
-export function AppSidebar({ onLogout }: { onLogout: () => void }) {
+export function AppSidebar({
+  session,
+  onLogout,
+}: {
+  session: Session
+  onLogout: () => void
+}) {
   const { pathname } = useLocation()
+  const pages = PAGES.filter((page) => hasPermission(session, page.permission))
 
   return (
     <Sidebar collapsible="icon">
@@ -41,22 +65,26 @@ export function AppSidebar({ onLogout }: { onLogout: () => void }) {
         </p>
       </SidebarHeader>
       <SidebarContent>
-        <SidebarGroup>
-          <SidebarGroupContent>
-            <SidebarMenu>
-              <SidebarMenuItem>
-                <SidebarMenuButton
-                  isActive={pathname === "/app"}
-                  render={<NavLink to="/app" end />}
-                  tooltip="Panel"
-                >
-                  <IconLayoutDashboard />
-                  <span>Panel</span>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
+        {pages.length > 0 && (
+          <SidebarGroup>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                {pages.map((page) => (
+                  <SidebarMenuItem key={page.path}>
+                    <SidebarMenuButton
+                      isActive={pathname === page.path}
+                      render={<NavLink to={page.path} end />}
+                      tooltip={page.label}
+                    >
+                      <page.icon />
+                      <span>{page.label}</span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                ))}
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        )}
         <SidebarGroup>
           <SidebarGroupLabel>Próximamente</SidebarGroupLabel>
           <SidebarGroupContent>

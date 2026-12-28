@@ -1,4 +1,4 @@
-import { Suspense } from "react"
+import { Suspense, type CSSProperties } from "react"
 import { Outlet } from "react-router"
 
 import { AccountMenu } from "@/components/admin/account-menu"
@@ -20,16 +20,15 @@ export function AppLayout({
   onLogout: () => void
 }) {
   return (
-    <SidebarProvider>
-      <AppSidebar onLogout={onLogout} />
+    <SidebarProvider style={{ "--sidebar-width": "14rem" } as CSSProperties}>
+      <AppSidebar session={session} onLogout={onLogout} />
       <SidebarInset className="min-w-0">
         <header className="flex h-14 shrink-0 items-center gap-3 border-b px-4">
           <SidebarTrigger aria-label="Mostrar u ocultar el menú" />
           <Badge variant="secondary">{roleNames(session) || "Sin rol"}</Badge>
-          <Badge variant="outline" className="ms-auto">
-            Datos de ejemplo
-          </Badge>
-          <AccountMenu session={session} onLogout={onLogout} />
+          <div className="ms-auto">
+            <AccountMenu session={session} onLogout={onLogout} />
+          </div>
         </header>
         <Suspense
           fallback={

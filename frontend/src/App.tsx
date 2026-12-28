@@ -1,8 +1,15 @@
+import {
+  MutationCache,
+  QueryCache,
+  QueryClient,
+  QueryClientProvider,
+} from "@tanstack/react-query"
 import { lazy, useEffect, useState } from "react"
 import { Navigate, Route, Routes } from "react-router"
 import { toast } from "sonner"
 
 import { AppLayout } from "@/layouts/app-layout"
+import { ApiError } from "@/lib/api"
 import {
   clearSimulatedSession,
   fetchSession,
@@ -14,15 +21,38 @@ import {
   type Session,
 } from "@/lib/session"
 import { LoginPage } from "@/pages/login"
-import { NoViewPage } from "@/pages/no-view"
+import { NoAccessPage, NoViewPage } from "@/pages/no-view"
 import { NotFoundPage } from "@/pages/not-found"
 
 // Aparte para que el login no descargue las gráficas.
 const AdminPage = lazy(() => import("@/pages/admin"))
+const BranchesPage = lazy(() => import("@/pages/branches"))
 
 export function App() {
   const [session, setSession] = useState<Session | null>(loadSimulatedSession)
   const [loading, setLoading] = useState(!session)
+  const [queryClient] = useState(() => {
+    // La sesión venció o la cerraron desde otro lado: se vuelve al login.
+    const onError = (error: Error) => {
+      if (!(error instanceof ApiError) || error.status !== 401) return
+      clearSimulatedSession()
+      setSession(null)
+      toast.info("Tu sesión terminó", {
+        id: "session-ended",
+        description: "Inicia sesión para continuar.",
+      })
+    }
+    return new QueryClient({
+      queryCache: new QueryCache({ onError }),
+      mutationCache: new MutationCache({ onError }),
+      defaultOptions: { queries: { retry: false, staleTime: 30_000 } },
+    })
+  })
+
+  // Quien entre después no debe ver los datos de quien salió.
+  useEffect(() => {
+    if (!session) queryClient.clear()
+  }, [session, queryClient])
 
   // La cookie no se puede leer desde aquí: se le pregunta a la API al abrir.
   useEffect(() => {
@@ -71,47 +101,61 @@ export function App() {
   }
 
   return (
-    <Routes>
-      {/* "/" será la landing (última etapa); por ahora lleva a la app. */}
-      <Route path="/" element={<Navigate to="/app" replace />} />
-      <Route
-        path="/login"
-        element={
-          session ? (
-            <Navigate to="/app" replace />
-          ) : (
-            <LoginPage
-              onLogin={handleLogin}
-              onSimulate={(role: RoleId) =>
-                handleLogin(saveSimulatedSession(role))
-              }
-            />
-          )
-        }
-      />
-      <Route
-        path="/app"
-        element={
-          session ? (
-            <AppLayout session={session} onLogout={handleLogout} />
-          ) : (
-            <Navigate to="/login" replace />
-          )
-        }
-      >
+    <QueryClientProvider client={queryClient}>
+      <Routes>
+        {/* "/" será la landing (última etapa); por ahora lleva a la app. */}
+        <Route path="/" element={<Navigate to="/app" replace />} />
         <Route
-          index
+          path="/login"
           element={
-            session && hasPermission(session, "dashboard.view") ? (
-              <AdminPage />
+            session ? (
+              <Navigate to="/app" replace />
             ) : (
-              <NoViewPage />
+              <LoginPage
+                onLogin={handleLogin}
+                onSimulate={(role: RoleId) =>
+                  handleLogin(saveSimulatedSession(role))
+                }
+              />
             )
           }
         />
-      </Route>
-      <Route path="*" element={<NotFoundPage />} />
-    </Routes>
+        <Route
+          path="/app"
+          element={
+            session ? (
+              <AppLayout session={session} onLogout={handleLogout} />
+            ) : (
+              <Navigate to="/login" replace />
+            )
+          }
+        >
+          <Route
+            index
+            element={
+              session && hasPermission(session, "dashboard.view") ? (
+                <AdminPage />
+              ) : session && hasPermission(session, "branches.view") ? (
+                <Navigate to="/app/branches" replace />
+              ) : (
+                <NoViewPage />
+              )
+            }
+          />
+          <Route
+            path="branches"
+            element={
+              session && hasPermission(session, "branches.view") ? (
+                <BranchesPage session={session} />
+              ) : (
+                <NoAccessPage />
+              )
+            }
+          />
+        </Route>
+        <Route path="*" element={<NotFoundPage />} />
+      </Routes>
+    </QueryClientProvider>
   )
 }
 
