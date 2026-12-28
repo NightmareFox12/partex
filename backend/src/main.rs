@@ -24,7 +24,7 @@ async fn main() -> Result<(), Box<dyn Error>> {
     let pool = PgPoolOptions::new()
         .max_connections(5)
         .acquire_timeout(Duration::from_secs(5))
-        .connect_lazy(&config.database_url)?;
+        .connect_lazy_with(config.database);
 
     let app = Router::new()
         .route("/health", get(health::health))
