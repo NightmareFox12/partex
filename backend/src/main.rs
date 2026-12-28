@@ -1,3 +1,41 @@
-fn main() {
-    println!("Hello, world!");
+mod config;
+mod health;
+
+use std::{error::Error, time::Duration};
+
+use axum::{Router, routing::get};
+use sqlx::postgres::PgPoolOptions;
+use tracing_subscriber::EnvFilter;
+
+use crate::config::Config;
+
+#[tokio::main]
+async fn main() -> Result<(), Box<dyn Error>> {
+    dotenvy::dotenv().ok();
+    tracing_subscriber::fmt()
+        .with_env_filter(
+            EnvFilter::try_from_default_env().unwrap_or_else(|_| EnvFilter::new("info")),
+        )
+        .init();
+
+    let config = Config::from_env()?;
+
+    // Conexión perezosa: la API arranca aunque la base esté caída un momento.
+    let pool = PgPoolOptions::new()
+        .max_connections(5)
+        .acquire_timeout(Duration::from_secs(5))
+        .connect_lazy(&config.database_url)?;
+
+    let app = Router::new()
+        .route("/health", get(health::health))
+        .with_state(pool);
+
+    let listener = tokio::net::TcpListener::bind(config.address).await?;
+    tracing::info!("API en http://{}", config.address);
+    axum::serve(listener, app)
+        .with_graceful_shutdown(async {
+            tokio::signal::ctrl_c().await.ok();
+        })
+        .await?;
+    Ok(())
 }
