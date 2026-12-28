@@ -8,7 +8,7 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   server: {
     // La API en Rust; mismo origen, así la cookie de sesión funciona sin CORS.
-    proxy: { "/api": "http://127.0.0.1:3000" },
+    proxy: { "/api": process.env.API_URL ?? "http://127.0.0.1:3000" },
   },
   resolve: {
     alias: {
