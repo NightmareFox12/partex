@@ -8,26 +8,32 @@ const PHOTO =
 /** Siempre oscura, sin importar el tema: el texto va sobre una foto negra. */
 export function NotFoundPage() {
   return (
-    <main className="dark relative isolate flex min-h-svh flex-col items-center justify-between gap-64 overflow-hidden bg-black px-6 py-12 text-center text-foreground">
-      {/* En vertical se ve completa para no cortar los faros. */}
+    <main className="dark relative isolate grid min-h-svh grid-rows-2 overflow-hidden bg-black px-6 text-center text-foreground">
+      {/* El carro está un 0,6 % a la izquierda en la foto: se compensa aquí.
+          En vertical se ve completa, con los bordes difuminados. */}
       <img
         src={`${PHOTO}&w=1920`}
         srcSet={`${PHOTO}&w=960 960w, ${PHOTO}&w=1920 1920w, ${PHOTO}&w=2560 2560w`}
         sizes="100vw"
         alt=""
-        className="absolute inset-0 -z-10 size-full object-cover portrait:object-contain"
+        className="absolute inset-0 -z-10 size-full translate-x-[0.6%] scale-[1.015] object-cover portrait:my-auto portrait:aspect-video portrait:h-auto portrait:mask-y-from-70%"
       />
-      <div>
-        <p className="font-heading text-7xl font-semibold sm:text-8xl">404</p>
-        <h1 className="mt-2 font-heading text-2xl font-semibold sm:text-3xl">
+      {/* Las dos mitades se separan según el alto de la foto, para que el
+          404 quede entre los faros y el mensaje bajo la línea del capó. */}
+      <p className="self-end pb-[max(5.5svh,3.1vw)] font-heading text-7xl leading-none font-semibold sm:text-8xl portrait:pb-[20vw]">
+        404
+      </p>
+      <div className="flex flex-col items-center pt-[max(3svh,1.7vw)] portrait:pt-[22vw]">
+        <h1 className="font-heading text-2xl font-semibold sm:text-3xl">
           Te saliste de la vía
         </h1>
-      </div>
-      <div className="flex flex-col items-center gap-4">
-        <p className="text-muted-foreground">
+        <p className="mt-2 text-muted-foreground">
           Esta página no existe o cambió de dirección.
         </p>
-        <Link to="/" className={buttonVariants({ size: "lg" })}>
+        <Link
+          to="/"
+          className={buttonVariants({ size: "lg", className: "mt-6" })}
+        >
           Volver al inicio
         </Link>
       </div>
