@@ -40,6 +40,7 @@ La protección de `/app` solo decide qué pantalla se ve. La seguridad real la d
 
 ## Decisiones tomadas
 
+- **Una empresa por instalación:** el dueño compra un solo VPS, se instala una vez y todas las sucursales entran ahí, cada quien según su rol. Las tablas no llevan `company_id`; sí `branch_id` donde haga falta.
 - **Flutter va de último**, después de todas las demás fases.
 - **La base de datos se puede cambiar con libertad** durante el desarrollo: borrar, editar y rehacer tablas.
 - **Colores:** se usan los del theme de shadcn (`frontend/src/index.css`), sin pintar a mano.
@@ -47,8 +48,7 @@ La protección de `/app` solo decide qué pantalla se ve. La seguridad real la d
 
 ## Por decidir
 
-- [ ] **¿SaaS u on-premise?** Si varias empresas comparten la base de datos, casi todas las tablas llevan `company_id`. Conviene decidirlo antes de crear las tablas.
-- [ ] **¿Quién maneja el login?** El plan dice JWT desde la API en Rust; Supabase también trae su propio Auth.
+- [ ] **¿Quién maneja el login?** Propuesta: la API en Rust con JWT, como dice el plan, y Supabase solo como Postgres durante el desarrollo. Así el VPS no depende de Supabase.
 - [ ] **Reservas:** cuánto dura el apartado, qué pasa al vencer y cómo evitar reservas falsas.
 - [ ] **Tasa BCV:** qué tasa se usa si falla el scraping. Cada venta debería guardar la suya.
 - [ ] **Usuario con roles distintos por sucursal:** cómo elige la sucursal activa.
