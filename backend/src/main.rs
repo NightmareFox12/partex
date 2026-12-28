@@ -1,9 +1,11 @@
 mod auth;
+mod branches;
 mod cli;
 mod config;
 mod error;
 mod health;
 mod password;
+mod permissions;
 mod throttle;
 
 use std::{error::Error, time::Duration};
@@ -11,7 +13,7 @@ use std::{error::Error, time::Duration};
 use axum::{
     Router,
     extract::FromRef,
-    routing::{get, post},
+    routing::{get, post, put},
 };
 use sqlx::{PgPool, postgres::PgPoolOptions};
 use tracing_subscriber::EnvFilter;
@@ -52,6 +54,13 @@ async fn main() -> Result<(), Box<dyn Error>> {
         .route("/api/auth/login", post(auth::login))
         .route("/api/auth/logout", post(auth::logout))
         .route("/api/auth/me", get(auth::me))
+        .route("/api/branches", get(branches::list).post(branches::create))
+        .route("/api/branches/{id}", put(branches::update))
+        .route(
+            "/api/branches/{id}/warehouses",
+            post(branches::create_warehouse),
+        )
+        .route("/api/warehouses/{id}", put(branches::update_warehouse))
         .with_state(AppState {
             pool,
             throttle: LoginThrottle::default(),
