@@ -4,7 +4,7 @@ import { copyFileSync, mkdirSync, readdirSync, statSync } from "node:fs"
 import { join } from "node:path"
 import { PGLiteSocketServer } from "@electric-sql/pglite-socket"
 
-import { ACCOUNTS, API_URL, PASSWORD, TOKENS } from "./config.ts"
+import { ACCOUNTS, API_URL, BRANCHES, PASSWORD, TOKENS } from "./config.ts"
 import { createDatabase } from "./database.ts"
 
 // Con este puerto la API usa una sola conexión, lo único que admite PGlite.
@@ -71,9 +71,30 @@ function createUser({
   })
 }
 
+await db.exec(`
+  insert into roles (name) values ('Encargado');
+  insert into role_permissions (role_id, permission_key)
+    select id, unnest(array['branches.view', 'branches.manage'])
+    from roles where name = 'Encargado';
+`)
+for (const { code, name } of Object.values(BRANCHES)) {
+  await db.query(
+    `with branch as (insert into branches (code, name) values ($1, $2) returning id)
+     insert into warehouses (branch_id, name) select id, 'Mostrador' from branch`,
+    [code, name]
+  )
+}
+
 for (const account of Object.values(ACCOUNTS)) {
   await createUser(account as (typeof ACCOUNTS)["admin"])
 }
+
+// La línea de comandos asigna roles globales; este vale en una sucursal.
+await db.query(
+  `update user_roles set branch_id = (select id from branches where code = $1)
+   where user_id = (select id from users where email = $2)`,
+  [BRANCHES.north.code, ACCOUNTS.manager.email]
+)
 
 const session = `insert into sessions (token_hash, user_id, created_at, expires_at)
   select sha256(convert_to($1, 'UTF8')), id, now() - interval '2 days',

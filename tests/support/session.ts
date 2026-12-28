@@ -1,15 +1,20 @@
-import { expect, type Page } from "@playwright/test"
+import { expect, type APIRequestContext, type Page } from "@playwright/test"
 
 import { ACCOUNTS, PASSWORD } from "./config.ts"
 
 type Account = keyof typeof ACCOUNTS
 
-/** Entra por la API, sin pasar por el formulario, y abre la app. */
-export async function openAppAs(page: Page, account: Account) {
-  const response = await page.request.post("/api/auth/login", {
+/** Inicia sesión; la cookie queda guardada en `request`. */
+export async function loginAs(request: APIRequestContext, account: Account) {
+  const response = await request.post("/api/auth/login", {
     data: { email: ACCOUNTS[account].email, password: PASSWORD },
   })
   expect(response.status()).toBe(200)
+}
+
+/** Entra por la API, sin pasar por el formulario, y abre la app. */
+export async function openAppAs(page: Page, account: Account) {
+  await loginAs(page.request, account)
   await page.goto("/app")
 }
 

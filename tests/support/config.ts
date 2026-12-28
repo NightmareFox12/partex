@@ -7,6 +7,12 @@ export const PASSWORD = "ClaveDePrueba1"
 export const ACCOUNTS = {
   admin: { email: "admin@test.local", name: "Ana Admin", role: "Admin" },
   cashier: { email: "cajero@test.local", name: "Caro Caja", role: "Cajero" },
+  /** Su rol solo vale en la sucursal Norte. */
+  manager: {
+    email: "encargada@test.local",
+    name: "Eva Norte",
+    role: "Encargado",
+  },
   /** Solo para probar el bloqueo: termina bloqueada. */
   blocked: {
     email: "bloqueo@test.local",
@@ -15,6 +21,12 @@ export const ACCOUNTS = {
   },
   /** Desactivada después de iniciar sesión. */
   inactive: { email: "inactivo@test.local", name: "Ina Activa", role: "Admin" },
+} as const
+
+/** Sucursales que existen en cada corrida, con un depósito cada una. */
+export const BRANCHES = {
+  north: { code: "NORTE", name: "Norte" },
+  south: { code: "SUR", name: "Sur" },
 } as const
 
 /** Tokens de sesión preparados en la base de prueba. */
