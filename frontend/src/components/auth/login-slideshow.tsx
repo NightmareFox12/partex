@@ -1,40 +1,37 @@
-import { useEffect, useState } from "react"
+import { useEffect } from "react"
 import { IconPlayerPause, IconPlayerPlay } from "@tabler/icons-react"
 import { cn } from "cn"
 
 import { Button } from "@/components/ui/button"
+import { useSlideshowStore } from "@/stores/slideshow-store"
 
 const INTERVAL_MS = 8000
 
-const FREE = "https://images.unsplash.com/photo-"
-// Unsplash+ es de pago: hace falta licencia para publicarlas.
-const PLUS = "https://plus.unsplash.com/premium_photo-"
+const UNSPLASH = "https://images.unsplash.com/photo-"
 
 const IMAGES = [
-  `${FREE}1609682932589-5ef2bd85980d`,
-  `${FREE}1770400770192-05b8b1cdb8fb`,
-  `${FREE}1785524447956-112830a0810d`,
-  `${PLUS}1677009541467-5a717c4e9dca`,
-  `${FREE}1696841750205-1aab62d90bef`,
-  `${FREE}1768658141771-3a76623cacd7`,
-  `${PLUS}1695016595053-254e4a7a1f29`,
+  `${UNSPLASH}1609682932589-5ef2bd85980d`,
+  `${UNSPLASH}1770400770192-05b8b1cdb8fb`,
+  `${UNSPLASH}1785524447956-112830a0810d`,
+  `${UNSPLASH}1696841750205-1aab62d90bef`,
+  `${UNSPLASH}1768658141771-3a76623cacd7`,
 ].map((url) => `${url}?q=80&w=1200&auto=format&fit=crop`)
 
 export function LoginSlideshow({ className }: { className?: string }) {
-  const [current, setCurrent] = useState(0)
-  // Quien pide menos movimiento en su sistema empieza con la foto fija.
-  const [playing, setPlaying] = useState(
-    () => !window.matchMedia("(prefers-reduced-motion: reduce)").matches
-  )
+  const {
+    index: saved,
+    playing,
+    next: advance,
+    togglePlaying,
+  } = useSlideshowStore()
+  // Por si se guardó una posición que ya no existe al quitar fotos.
+  const current = saved % IMAGES.length
 
   useEffect(() => {
     if (!playing) return
-    const timer = setInterval(
-      () => setCurrent((index) => (index + 1) % IMAGES.length),
-      INTERVAL_MS
-    )
+    const timer = setInterval(() => advance(IMAGES.length), INTERVAL_MS)
     return () => clearInterval(timer)
-  }, [playing])
+  }, [playing, advance])
 
   // Solo existen la que sale, la visible y la siguiente (ya precargando).
   const previous = (current - 1 + IMAGES.length) % IMAGES.length
@@ -63,7 +60,7 @@ export function LoginSlideshow({ className }: { className?: string }) {
         size="icon-sm"
         className="absolute end-4 bottom-4"
         aria-label={playing ? "Pausar fotos" : "Reanudar fotos"}
-        onClick={() => setPlaying(!playing)}
+        onClick={togglePlaying}
       >
         {playing ? <IconPlayerPause /> : <IconPlayerPlay />}
       </Button>
