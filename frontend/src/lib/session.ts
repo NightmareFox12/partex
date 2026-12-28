@@ -1,3 +1,5 @@
+import { api, ApiError } from "@/lib/api"
+
 export type RoleId = "admin" | "cajero" | "almacenista" | "mostrador"
 
 export type Assignment = {
@@ -16,48 +18,42 @@ export type Session = {
   simulated?: boolean
 }
 
-export const hasPermission = (session: Session, permission: string) =>
-  session.assignments.some((a) => a.permissions.includes(permission))
+/**
+ * Sin `branchId`: lo tiene en alguna sucursal. Con un id: en esa. Con `null`:
+ * en todas. Solo decide qué se muestra; la API vuelve a revisarlo.
+ */
+export const hasPermission = (
+  session: Session,
+  permission: string,
+  branchId?: string | null
+) =>
+  session.assignments.some(
+    (a) =>
+      a.permissions.includes(permission) &&
+      (branchId === undefined ||
+        a.branch_id === null ||
+        a.branch_id === branchId)
+  )
 
 export const roleNames = (session: Session) =>
   [...new Set(session.assignments.map((a) => a.role))].join(", ")
 
 // API -------------------------------------------------------------------
 
-const OFFLINE = "No se pudo conectar con el servidor."
+export const login = (email: string, password: string) =>
+  api<Session>("/auth/login", { method: "POST", body: { email, password } })
 
-async function request(path: string, init?: RequestInit) {
+/** null si no hay sesión; lanza un ApiError si algo falla. */
+export async function fetchSession(): Promise<Session | null> {
   try {
-    return await fetch(`/api/auth/${path}`, init)
-  } catch {
-    throw new Error(OFFLINE)
+    return await api<Session>("/auth/me")
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 401) return null
+    throw error
   }
 }
 
-/** Lanza un Error con el mensaje listo para mostrar. */
-export async function login(email: string, password: string): Promise<Session> {
-  const response = await request("login", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ email, password }),
-  })
-  if (response.ok) return response.json()
-  const body = await response.json().catch(() => null)
-  throw new Error(body?.message ?? OFFLINE)
-}
-
-/** null si no hay sesión; lanza un Error si el servidor no responde. */
-export async function fetchSession(): Promise<Session | null> {
-  const response = await request("me")
-  if (response.status === 401) return null
-  if (!response.ok) throw new Error(OFFLINE)
-  return response.json()
-}
-
-export async function logout() {
-  const response = await request("logout", { method: "POST" })
-  if (!response.ok) throw new Error("No se pudo cerrar la sesión.")
-}
+export const logout = () => api("/auth/logout", { method: "POST" })
 
 // Login simulado: solo en desarrollo y solo cambia lo que se ve ---------
 
