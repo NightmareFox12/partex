@@ -1,13 +1,28 @@
+mod auth;
+mod cli;
 mod config;
+mod error;
 mod health;
+mod password;
+mod throttle;
 
 use std::{error::Error, time::Duration};
 
-use axum::{Router, routing::get};
-use sqlx::postgres::PgPoolOptions;
+use axum::{
+    Router,
+    extract::FromRef,
+    routing::{get, post},
+};
+use sqlx::{PgPool, postgres::PgPoolOptions};
 use tracing_subscriber::EnvFilter;
 
-use crate::config::Config;
+use crate::{config::Config, throttle::LoginThrottle};
+
+#[derive(Clone, FromRef)]
+struct AppState {
+    pool: PgPool,
+    throttle: LoginThrottle,
+}
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn Error>> {
@@ -26,10 +41,21 @@ async fn main() -> Result<(), Box<dyn Error>> {
         .acquire_timeout(Duration::from_secs(5))
         .connect_lazy_with(config.database);
 
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    if !args.is_empty() {
+        return cli::run(&args, &pool).await;
+    }
+
     let app = Router::new()
         .route("/", get(health::health))
         .route("/health", get(health::health))
-        .with_state(pool);
+        .route("/api/auth/login", post(auth::login))
+        .route("/api/auth/logout", post(auth::logout))
+        .route("/api/auth/me", get(auth::me))
+        .with_state(AppState {
+            pool,
+            throttle: LoginThrottle::default(),
+        });
 
     let listener = tokio::net::TcpListener::bind(config.address).await?;
     tracing::info!("API en http://{}", config.address);
