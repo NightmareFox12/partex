@@ -1,0 +1,4 @@
+# Configuración de Supabase para este repo.
+# Lo que no aparece aquí usa los valores por defecto de la CLI en local.
+# En producción solo se aplican migraciones, Edge Functions y buckets.
+project_id = "partex"
