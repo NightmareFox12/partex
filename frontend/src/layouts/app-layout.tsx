@@ -9,7 +9,7 @@ import {
   SidebarProvider,
   SidebarTrigger,
 } from "@/components/ui/sidebar"
-import { roleNames, type Session } from "@/lib/session"
+import { roleNames, sessionAccent, type Session } from "@/lib/session"
 
 /** Marco de la app interna: cada ruta de /app se dibuja en el Outlet. */
 export function AppLayout({
@@ -23,9 +23,11 @@ export function AppLayout({
     <SidebarProvider style={{ "--sidebar-width": "14rem" } as CSSProperties}>
       <AppSidebar session={session} onLogout={onLogout} />
       <SidebarInset className="min-w-0">
-        <header className="flex h-14 shrink-0 items-center gap-3 border-b px-4">
+        <header className="flex h-14 shrink-0 items-center gap-3 border-b px-4 in-data-accent:bg-sidebar">
           <SidebarTrigger aria-label="Mostrar u ocultar el menú" />
-          <Badge variant="secondary">{roleNames(session) || "Sin rol"}</Badge>
+          <Badge variant={sessionAccent(session) ? "default" : "secondary"}>
+            {roleNames(session) || "Sin rol"}
+          </Badge>
           <div className="ms-auto">
             <AccountMenu session={session} onLogout={onLogout} />
           </div>

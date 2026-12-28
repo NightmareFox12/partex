@@ -2,11 +2,8 @@ import {
   IconCalendarCheck,
   IconCashRegister,
   IconEngine,
-  IconLayoutDashboard,
   IconLogout,
   IconPackages,
-  IconBuildingStore,
-  IconUserShield,
 } from "@tabler/icons-react"
 import { NavLink, useLocation } from "react-router"
 
@@ -22,29 +19,14 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar"
-import { hasPermission, type Session } from "@/lib/session"
-
-const PAGES = [
-  {
-    label: "Panel",
-    path: "/app",
-    permission: "dashboard.view",
-    icon: IconLayoutDashboard,
-  },
-  {
-    label: "Sucursales",
-    path: "/app/branches",
-    permission: "branches.view",
-    icon: IconBuildingStore,
-  },
-]
+import { allowedPages } from "@/lib/pages"
+import type { Session } from "@/lib/session"
 
 const UPCOMING = [
   { label: "Repuestos", icon: IconEngine },
   { label: "Inventario", icon: IconPackages },
   { label: "Caja", icon: IconCashRegister },
   { label: "Reservas", icon: IconCalendarCheck },
-  { label: "Usuarios y roles", icon: IconUserShield },
 ]
 
 export function AppSidebar({
@@ -55,7 +37,7 @@ export function AppSidebar({
   onLogout: () => void
 }) {
   const { pathname } = useLocation()
-  const pages = PAGES.filter((page) => hasPermission(session, page.permission))
+  const pages = allowedPages(session)
 
   return (
     <Sidebar collapsible="icon">

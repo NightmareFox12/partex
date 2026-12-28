@@ -4,19 +4,20 @@ import {
   QueryClient,
   QueryClientProvider,
 } from "@tanstack/react-query"
-import { lazy, useEffect, useState } from "react"
+import { lazy, useCallback, useEffect, useState, type ReactNode } from "react"
 import { Navigate, Route, Routes } from "react-router"
 import { toast } from "sonner"
 
 import { AppLayout } from "@/layouts/app-layout"
 import { ApiError } from "@/lib/api"
+import { allowedPages } from "@/lib/pages"
 import {
   clearSimulatedSession,
   fetchSession,
-  hasPermission,
   loadSimulatedSession,
   logout,
   saveSimulatedSession,
+  sessionAccent,
   type RoleId,
   type Session,
 } from "@/lib/session"
@@ -27,27 +28,58 @@ import { NotFoundPage } from "@/pages/not-found"
 // Aparte para que el login no descargue las gráficas.
 const AdminPage = lazy(() => import("@/pages/admin"))
 const BranchesPage = lazy(() => import("@/pages/branches"))
+const UsersPage = lazy(() => import("@/pages/users"))
+const RolesPage = lazy(() => import("@/pages/roles"))
 
 export function App() {
   const [session, setSession] = useState<Session | null>(loadSimulatedSession)
   const [loading, setLoading] = useState(!session)
+
+  // La sesión venció o la cerraron desde otro lado: se vuelve al login.
+  const endSession = useCallback(() => {
+    clearSimulatedSession()
+    setSession(null)
+    toast.info("Tu sesión terminó", {
+      id: "session-ended",
+      description: "Inicia sesión para continuar.",
+    })
+  }, [])
+
+  // Si cambiaron el rol, sus permisos o su color, el menú se actualiza solo.
+  const refreshSession = useCallback(async () => {
+    const found = await fetchSession().catch(() => undefined)
+    if (found === null) endSession()
+    // Si mientras tanto salió, no se le vuelve a abrir la sesión.
+    if (found) setSession((current) => current && found)
+  }, [endSession])
+
   const [queryClient] = useState(() => {
-    // La sesión venció o la cerraron desde otro lado: se vuelve al login.
     const onError = (error: Error) => {
-      if (!(error instanceof ApiError) || error.status !== 401) return
-      clearSimulatedSession()
-      setSession(null)
-      toast.info("Tu sesión terminó", {
-        id: "session-ended",
-        description: "Inicia sesión para continuar.",
-      })
+      if (error instanceof ApiError && error.status === 401) endSession()
     }
     return new QueryClient({
       queryCache: new QueryCache({ onError }),
-      mutationCache: new MutationCache({ onError }),
+      mutationCache: new MutationCache({ onError, onSuccess: refreshSession }),
       defaultOptions: { queries: { retry: false, staleTime: 30_000 } },
     })
   })
+
+  const isReal = !!session && !session.simulated
+  useEffect(() => {
+    if (!isReal) return
+    const onVisible = () => {
+      if (document.visibilityState === "visible") void refreshSession()
+    }
+    document.addEventListener("visibilitychange", onVisible)
+    return () => document.removeEventListener("visibilitychange", onVisible)
+  }, [isReal, refreshSession])
+
+  // En <html>, para que también llegue a los diálogos y menús.
+  const accent = sessionAccent(session)
+  useEffect(() => {
+    document.documentElement.toggleAttribute("data-accent", !!accent)
+    if (accent) document.documentElement.dataset.accent = accent
+  }, [accent])
 
   // Quien entre después no debe ver los datos de quien salió.
   useEffect(() => {
@@ -100,6 +132,15 @@ export function App() {
     )
   }
 
+  const pages = session ? allowedPages(session) : []
+  const [home] = pages
+  const guard = (path: string, page: (user: Session) => ReactNode) =>
+    session && pages.some((item) => item.path === path) ? (
+      page(session)
+    ) : (
+      <NoAccessPage />
+    )
+
   return (
     <QueryClientProvider client={queryClient}>
       <Routes>
@@ -133,10 +174,10 @@ export function App() {
           <Route
             index
             element={
-              session && hasPermission(session, "dashboard.view") ? (
+              home?.path === "/app" ? (
                 <AdminPage />
-              ) : session && hasPermission(session, "branches.view") ? (
-                <Navigate to="/app/branches" replace />
+              ) : home ? (
+                <Navigate to={home.path} replace />
               ) : (
                 <NoViewPage />
               )
@@ -144,13 +185,21 @@ export function App() {
           />
           <Route
             path="branches"
-            element={
-              session && hasPermission(session, "branches.view") ? (
-                <BranchesPage session={session} />
-              ) : (
-                <NoAccessPage />
-              )
-            }
+            element={guard("/app/branches", (user) => (
+              <BranchesPage session={user} />
+            ))}
+          />
+          <Route
+            path="users"
+            element={guard("/app/users", (user) => (
+              <UsersPage session={user} />
+            ))}
+          />
+          <Route
+            path="roles"
+            element={guard("/app/roles", () => (
+              <RolesPage />
+            ))}
           />
         </Route>
         <Route path="*" element={<NotFoundPage />} />
