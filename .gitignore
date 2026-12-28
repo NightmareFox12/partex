@@ -5,6 +5,3 @@
 
 # Compilados de Rust
 /backend/target/
-
-# Cuentas de prueba con sus contraseñas
-CUENTAS.local.md

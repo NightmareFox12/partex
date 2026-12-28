@@ -3,11 +3,12 @@
 Qué está hecho, qué sigue y qué falta decidir. El alcance completo está en [PLAN.md](PLAN.md).
 
 **Última actualización:** 28/12/2026
-**Etapa actual:** Fase 1. Parte visual lista, base de datos creada y API en Rust conectada. Falta el login real.
+**Etapa actual:** Fase 1. Parte visual lista, base de datos creada y API en Rust conectada. Login real funcionando.
 
 ## Siguiente paso
 
-- [ ] Decidir quién maneja el login (ver "Por decidir") y conectarlo.
+- [ ] Pantalla de sucursales y depósitos, con datos reales de la API.
+- [ ] Pantalla de usuarios y roles, con el diálogo para crear y clonar roles con color.
 
 ## Hecho
 
@@ -28,6 +29,8 @@ Qué está hecho, qué sigue y qué falta decidir. El alcance completo está en 
 ### API en Rust (`backend/`)
 - [x] Servidor con Axum y Tokio. `/` y `/health` dicen si hay conexión con la base de datos.
 - [x] Conectada a Supabase en la nube. La URL va en `backend/.env`; el modelo está en `.env.example`.
+- [x] Login con contraseñas Argon2id, sesión de 7 días en cookie HttpOnly y bloqueo de 5 minutos tras 5 fallos.
+- [x] Comandos para crear usuarios y cambiar contraseñas. Cuentas de prueba en [CUENTAS.md](CUENTAS.md).
 - [x] Recarga automática: correr `bacon` dentro de `backend/`.
 
 ### General
@@ -39,21 +42,19 @@ Qué está hecho, qué sigue y qué falta decidir. El alcance completo está en 
 | Qué | Dónde | Se reemplaza con |
 |---|---|---|
 | Todos los números del panel | `frontend/src/lib/demo-data.ts` | Datos de la API |
-| Sesión simulada | `frontend/src/lib/session.ts` | Login real |
-| "Iniciar sesión" solo valida y avisa que no hay servidor | `frontend/src/pages/login.tsx` | Login real |
-| Nombre "Administrador" fijo | `frontend/src/components/admin/account-menu.tsx` | Usuario de la sesión |
 | Orden del panel guardado en el navegador | `frontend/src/hooks/use-widget-order.ts` | Preferencia guardada en la cuenta |
 | Conexión por el puerto 6543 de Supabase | `backend/src/config.rs` | Puerto 5432 (Session pooler) |
 
 **Sobre el puerto 6543:** se usa porque la red de desarrollo corta el 5432. Con la configuración normal de SQLx mezcló resultados entre consultas en una prueba de carga. Por eso, en este puerto la API usa una sola conexión y no guarda consultas preparadas: así no mezcló ninguna, pero es más lenta y con mucha carga puede dar error. La versión de producción (`--release`) no arranca con él.
 
-La protección de `/app` solo decide qué pantalla se ve. La seguridad real la debe poner el servidor.
+La protección de `/app` solo decide qué pantalla se ve. Cada ruta nueva de la API debe exigir la sesión (`CurrentUser`) y revisar el permiso; falta crear ese control de permisos.
 
 ## Decisiones tomadas
 
 - **Una empresa por instalación:** el dueño compra un solo VPS, se instala una vez y todas las sucursales entran ahí, cada quien según su rol. Las tablas no llevan `company_id`; sí `branch_id` donde haga falta.
 - **Flutter va de último**, después de todas las demás fases.
 - **La base de datos se puede cambiar con libertad** durante el desarrollo: borrar, editar y rehacer tablas.
+- **El login lo maneja la API en Rust**, con sesiones guardadas en la base de datos en lugar de JWT: así se pueden cerrar al instante.
 - **Edge Functions de Supabase permitidas** cuando hagan falta. Anotar aquí cada una que se cree, porque el VPS del cliente tendrá que poder ejecutarla.
 - **Se desarrolla contra Supabase en la nube.** Supabase local, cuando el proyecto esté cerca del 80 %.
 - **Colores:** se usan los del theme de shadcn (`frontend/src/index.css`), sin pintar a mano.
@@ -62,7 +63,6 @@ La protección de `/app` solo decide qué pantalla se ve. La seguridad real la d
 
 ## Por decidir
 
-- [ ] **¿Quién maneja el login?** Propuesta: la API en Rust con JWT, como dice el plan, o Supabase Auth. Con Rust, el login no depende de Supabase en el VPS.
 - [ ] **Reservas:** cuánto dura el apartado, qué pasa al vencer y cómo evitar reservas falsas.
 - [ ] **Tasa BCV:** qué tasa se usa si falla el scraping. Cada venta debería guardar la suya.
 - [ ] **Usuario con roles distintos por sucursal:** cómo elige la sucursal activa.
@@ -70,6 +70,8 @@ La protección de `/app` solo decide qué pantalla se ve. La seguridad real la d
 
 ## Antes de publicar
 
+- [ ] No crear las cuentas de prueba en la instalación de un cliente real.
+- [ ] Servir la web y la API bajo el mismo dominio y con HTTPS; sin eso, la cookie de sesión no funciona en producción.
 - [ ] Pasar la API al puerto 5432 y quitar el caso especial del 6543. Para destrabarlo en desarrollo: probar otra red o Cloudflare WARP.
 - [ ] Si se usan Edge Functions: definir si el VPS lleva Supabase self-hosted o si se conecta a un proyecto en la nube.
 - [ ] Configurar el hosting para que devuelva `index.html` en todas las rutas; si no, recargar en `/app` da 404.
