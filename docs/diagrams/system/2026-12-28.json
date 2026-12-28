@@ -9,7 +9,7 @@
     "repository": {
       "url": "https://github.com/NightmareFox12/partex.git",
       "provider": "github",
-      "revision": "da1698887ead5a739444107050c2f24e1b8d99ca"
+      "revision": "d51f498586769670cb8aeab9b607280369c38d77"
     },
     "legend": {
       "entries": {
@@ -57,8 +57,8 @@
       "sources": [
         {
           "path": "frontend/src/pages/login.tsx",
-          "line": 33,
-          "end_line": 72
+          "line": 26,
+          "end_line": 29
         }
       ]
     },
@@ -70,17 +70,17 @@
       "sublabel": "Elige la pantalla",
       "row": 1,
       "col": 1,
-      "detail": "Habla con la API y, según la sesión y los permisos, abre el login, el panel o un aviso de pantalla no disponible.",
+      "detail": "Habla con la API y, según la sesión y los permisos, abre el login, una pantalla o un aviso de que no hay acceso.",
       "sources": [
         {
           "path": "frontend/src/App.tsx",
-          "line": 23,
-          "end_line": 116
+          "line": 31,
+          "end_line": 160
         },
         {
           "path": "frontend/src/lib/session.ts",
-          "line": 29,
-          "end_line": 60
+          "line": 43,
+          "end_line": 56
         }
       ]
     },
@@ -112,7 +112,7 @@
       "icon": "database",
       "label": "Base de datos",
       "sublabel": "PostgreSQL en Supabase",
-      "row": 1,
+      "row": 2,
       "col": 3,
       "detail": "Guarda sucursales, depósitos, usuarios, roles, permisos y sesiones. La API pública de Supabase no puede leer las tablas.",
       "sources": [
@@ -139,8 +139,8 @@
       "sources": [
         {
           "path": "frontend/src/pages/admin.tsx",
-          "line": 52,
-          "end_line": 60
+          "line": 53,
+          "end_line": 223
         }
       ]
     },
@@ -148,16 +148,21 @@
       "id": "guard",
       "type": "security",
       "icon": "key",
-      "label": "Control de sesión",
-      "sublabel": "Exige sesión activa",
+      "label": "Control de acceso",
+      "sublabel": "Sesión y permisos",
       "row": 2,
       "col": 2,
-      "detail": "Exige una sesión vigente y un usuario activo. Todavía no revisa permisos por acción.",
+      "detail": "Exige una sesión vigente y un usuario activo. En sucursales revisa además el permiso y en cuáles vale.",
       "sources": [
         {
           "path": "backend/src/auth.rs",
           "line": 48,
           "end_line": 70
+        },
+        {
+          "path": "backend/src/permissions.rs",
+          "line": 24,
+          "end_line": 48
         }
       ]
     },
@@ -184,7 +189,7 @@
       "icon": "terminal",
       "label": "Comandos de usuarios",
       "sublabel": "Desde la terminal",
-      "row": 3,
+      "row": 4,
       "col": 2,
       "sources": [
         {
@@ -200,14 +205,57 @@
       "icon": "sync",
       "label": "GitHub",
       "sublabel": "Rama main",
-      "row": 3,
+      "row": 4,
       "col": 3,
       "detail": "La integración de Supabase con GitHub aplica las migraciones nuevas en cada push a main.",
       "sources": [
         {
           "path": "PROGRESO.md",
-          "line": 67,
+          "line": 75,
           "label": "Cambios de base de datos"
+        }
+      ]
+    },
+    {
+      "id": "branches-page",
+      "type": "frontend",
+      "icon": "flag",
+      "label": "Sucursales",
+      "sublabel": "Con sus depósitos",
+      "row": 3,
+      "col": 1,
+      "detail": "Ver, crear, editar y desactivar sucursales y depósitos. No se borran, para conservar el historial.",
+      "sources": [
+        {
+          "path": "frontend/src/pages/branches.tsx",
+          "line": 10,
+          "end_line": 76
+        }
+      ]
+    },
+    {
+      "id": "branches-api",
+      "type": "backend",
+      "icon": "gateway",
+      "label": "Sucursales y depósitos",
+      "sublabel": "Lee y guarda",
+      "row": 3,
+      "col": 2,
+      "sources": [
+        {
+          "path": "backend/src/branches.rs",
+          "line": 61,
+          "end_line": 91
+        },
+        {
+          "path": "backend/src/branches.rs",
+          "line": 93,
+          "end_line": 112
+        },
+        {
+          "path": "backend/src/branches.rs",
+          "line": 115,
+          "end_line": 138
         }
       ]
     }
@@ -220,7 +268,8 @@
         "login",
         "session",
         "panel",
-        "demo"
+        "demo",
+        "branches-page"
       ]
     },
     {
@@ -230,7 +279,8 @@
         "throttle",
         "auth",
         "guard",
-        "cli"
+        "cli",
+        "branches-api"
       ]
     }
   ],
@@ -244,8 +294,7 @@
       "citations": [
         {
           "path": "frontend/src/pages/login.tsx",
-          "line": 63,
-          "end_line": 66
+          "line": 58
         }
       ]
     },
@@ -259,8 +308,7 @@
       "citations": [
         {
           "path": "frontend/src/lib/session.ts",
-          "line": 38,
-          "end_line": 47
+          "line": 43
         }
       ]
     },
@@ -333,13 +381,12 @@
       "citations": [
         {
           "path": "frontend/src/App.tsx",
-          "line": 28,
-          "end_line": 38
+          "line": 61
         },
         {
           "path": "frontend/src/lib/session.ts",
-          "line": 50,
-          "end_line": 55
+          "line": 47,
+          "end_line": 54
         }
       ]
     },
@@ -384,8 +431,7 @@
       "citations": [
         {
           "path": "frontend/src/App.tsx",
-          "line": 102,
-          "end_line": 111
+          "line": 136
         }
       ]
     },
@@ -398,11 +444,11 @@
       "citations": [
         {
           "path": "frontend/src/pages/admin.tsx",
-          "line": 14
+          "line": 15
         },
         {
           "path": "frontend/src/pages/admin.tsx",
-          "line": 54
+          "line": 55
         }
       ]
     },
@@ -434,7 +480,71 @@
       "citations": [
         {
           "path": "PROGRESO.md",
-          "line": 67
+          "line": 75
+        }
+      ]
+    },
+    {
+      "id": "open-branches",
+      "from": "session",
+      "to": "branches-page",
+      "label": "Si tiene permiso",
+      "detail": "Exige el permiso branches.view.",
+      "citations": [
+        {
+          "path": "frontend/src/App.tsx",
+          "line": 146
+        }
+      ]
+    },
+    {
+      "id": "save-branches",
+      "from": "branches-page",
+      "to": "branches-api",
+      "label": "Pide y guarda",
+      "citations": [
+        {
+          "path": "frontend/src/lib/branches.ts",
+          "line": 22
+        },
+        {
+          "path": "frontend/src/lib/branches.ts",
+          "line": 34
+        }
+      ]
+    },
+    {
+      "id": "check-permission",
+      "from": "branches-api",
+      "to": "guard",
+      "label": "¿Puede hacerlo?",
+      "variant": "security",
+      "detail": "Sin el permiso, la API responde 403. Una sucursal ajena responde 404, como si no existiera.",
+      "citations": [
+        {
+          "path": "backend/src/branches.rs",
+          "line": 65
+        },
+        {
+          "path": "backend/src/branches.rs",
+          "line": 121
+        }
+      ]
+    },
+    {
+      "id": "store-branches",
+      "from": "branches-api",
+      "to": "db",
+      "label": "Solo las suyas",
+      "detail": "Cada consulta se limita a las sucursales donde vale el permiso.",
+      "citations": [
+        {
+          "path": "backend/src/branches.rs",
+          "line": 69
+        },
+        {
+          "path": "backend/src/branches.rs",
+          "line": 125
         }
       ]
     }
@@ -445,7 +555,8 @@
       "title": "Ya funciona",
       "items": [
         "Entrar y salir con usuarios reales.",
-        "El panel solo se abre si el rol lo permite."
+        "Crear y editar sucursales y depósitos.",
+        "Cada rol abre solo lo que tiene permitido."
       ]
     },
     {
