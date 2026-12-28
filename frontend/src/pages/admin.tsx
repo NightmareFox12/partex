@@ -1,5 +1,6 @@
 import { useState } from "react"
 
+import { AccountMenu } from "@/components/admin/account-menu"
 import { AppSidebar } from "@/components/admin/app-sidebar"
 import { BreakdownChart } from "@/components/admin/breakdown-chart"
 import { LowStockTable } from "@/components/admin/low-stock-table"
@@ -52,6 +53,7 @@ export function AdminPage({ onLogout }: { onLogout: () => void }) {
           <Badge variant="outline" className="ms-auto">
             Datos de ejemplo
           </Badge>
+          <AccountMenu onLogout={onLogout} />
         </header>
 
         <div className="mx-auto flex w-full max-w-7xl flex-col gap-4 p-4 md:p-6">
