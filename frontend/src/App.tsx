@@ -1,5 +1,6 @@
 import { useState } from "react"
 
+import { toast } from "@/components/ui/toast"
 import {
   clearSession,
   loadSimulatedSession,
@@ -14,7 +15,14 @@ export function App() {
   if (!session) {
     return (
       <LoginPage
-        onSimulate={(role) => setSession(saveSimulatedSession(role))}
+        onSimulate={(role) => {
+          setSession(saveSimulatedSession(role))
+          toast.add({
+            type: "success",
+            title: "Sesión iniciada",
+            description: "Entraste como Administrador.",
+          })
+        }}
       />
     )
   }
@@ -24,6 +32,7 @@ export function App() {
       onLogout={() => {
         clearSession()
         setSession(null)
+        toast.add({ type: "info", title: "Sesión cerrada" })
       }}
     />
   )

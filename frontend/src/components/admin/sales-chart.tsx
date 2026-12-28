@@ -32,7 +32,7 @@ import { formatUsd } from "@/lib/format"
 const config = {
   total: {
     label: "Ventas",
-    theme: { light: "var(--primary)", dark: "var(--sidebar-primary)" },
+    color: "var(--chart-3)",
   },
 } satisfies ChartConfig
 

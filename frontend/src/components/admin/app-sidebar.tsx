@@ -69,7 +69,11 @@ export function AppSidebar({ onLogout }: { onLogout: () => void }) {
       <SidebarFooter className="border-t">
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton tooltip="Cerrar sesión" onClick={onLogout}>
+            <SidebarMenuButton
+              tooltip="Cerrar sesión"
+              onClick={onLogout}
+              className="text-destructive hover:bg-destructive/10 hover:text-destructive active:bg-destructive/10 active:text-destructive"
+            >
               <IconLogout />
               <span>Cerrar sesión</span>
             </SidebarMenuButton>
