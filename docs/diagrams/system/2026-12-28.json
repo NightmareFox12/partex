@@ -9,7 +9,7 @@
     "repository": {
       "url": "https://github.com/NightmareFox12/partex.git",
       "provider": "github",
-      "revision": "d51f498586769670cb8aeab9b607280369c38d77"
+      "revision": "d7b707cb89a6a074748e078700f82d0b91df181d"
     },
     "legend": {
       "entries": {
@@ -57,8 +57,8 @@
       "sources": [
         {
           "path": "frontend/src/pages/login.tsx",
-          "line": 26,
-          "end_line": 29
+          "line": 15,
+          "end_line": 110
         }
       ]
     },
@@ -74,13 +74,12 @@
       "sources": [
         {
           "path": "frontend/src/App.tsx",
-          "line": 31,
-          "end_line": 160
+          "line": 34,
+          "end_line": 209
         },
         {
-          "path": "frontend/src/lib/session.ts",
-          "line": 43,
-          "end_line": 56
+          "path": "frontend/src/lib/pages.ts",
+          "line": 40
         }
       ]
     },
@@ -96,13 +95,13 @@
       "sources": [
         {
           "path": "backend/src/auth.rs",
-          "line": 72,
-          "end_line": 132
+          "line": 71,
+          "end_line": 131
         },
         {
           "path": "backend/src/password.rs",
-          "line": 24,
-          "end_line": 32
+          "line": 47,
+          "end_line": 55
         }
       ]
     },
@@ -152,17 +151,22 @@
       "sublabel": "Sesión y permisos",
       "row": 2,
       "col": 2,
-      "detail": "Exige una sesión vigente y un usuario activo. En sucursales revisa además el permiso y en cuáles vale.",
+      "detail": "Exige una sesión vigente y un usuario activo. En la gestión revisa además el permiso y en qué sucursales vale.",
       "sources": [
         {
           "path": "backend/src/auth.rs",
-          "line": 48,
-          "end_line": 70
+          "line": 47,
+          "end_line": 69
         },
         {
           "path": "backend/src/permissions.rs",
-          "line": 24,
-          "end_line": 48
+          "line": 39,
+          "end_line": 52
+        },
+        {
+          "path": "backend/src/permissions.rs",
+          "line": 71,
+          "end_line": 90
         }
       ]
     },
@@ -194,8 +198,8 @@
       "sources": [
         {
           "path": "backend/src/cli.rs",
-          "line": 17,
-          "end_line": 84
+          "line": 16,
+          "end_line": 22
         }
       ]
     },
@@ -211,53 +215,64 @@
       "sources": [
         {
           "path": "PROGRESO.md",
-          "line": 75,
+          "line": 85,
           "label": "Cambios de base de datos"
         }
       ]
     },
     {
-      "id": "branches-page",
+      "id": "management-page",
       "type": "frontend",
       "icon": "flag",
-      "label": "Sucursales",
-      "sublabel": "Con sus depósitos",
+      "label": "Pantallas de gestión",
+      "sublabel": "Sucursales, usuarios y roles",
       "row": 3,
       "col": 1,
-      "detail": "Ver, crear, editar y desactivar sucursales y depósitos. No se borran, para conservar el historial.",
+      "detail": "Se crean, editan y desactivan sucursales, depósitos y usuarios; no se borran, para conservar el historial. Los roles se crean, clonan y borran, con su color.",
       "sources": [
         {
           "path": "frontend/src/pages/branches.tsx",
-          "line": 10,
-          "end_line": 76
+          "line": 11,
+          "end_line": 72
+        },
+        {
+          "path": "frontend/src/pages/users.tsx",
+          "line": 74,
+          "end_line": 111
+        },
+        {
+          "path": "frontend/src/pages/roles.tsx",
+          "line": 96,
+          "end_line": 131
         }
       ]
     },
     {
-      "id": "branches-api",
+      "id": "management-api",
       "type": "backend",
       "icon": "gateway",
-      "label": "Sucursales y depósitos",
-      "sublabel": "Lee y guarda",
+      "label": "API de gestión",
+      "sublabel": "Sucursales, usuarios y roles",
       "row": 3,
       "col": 2,
       "sources": [
         {
           "path": "backend/src/branches.rs",
-          "line": 61,
-          "end_line": 91
+          "line": 60,
+          "end_line": 90
         },
         {
-          "path": "backend/src/branches.rs",
-          "line": 93,
-          "end_line": 112
+          "path": "backend/src/users.rs",
+          "line": 228,
+          "end_line": 285
         },
         {
-          "path": "backend/src/branches.rs",
-          "line": 115,
-          "end_line": 138
+          "path": "backend/src/roles.rs",
+          "line": 118,
+          "end_line": 154
         }
-      ]
+      ],
+      "detail": "Lee y guarda sucursales, depósitos, usuarios y roles."
     }
   ],
   "boundaries": [
@@ -269,7 +284,7 @@
         "session",
         "panel",
         "demo",
-        "branches-page"
+        "management-page"
       ]
     },
     {
@@ -280,7 +295,7 @@
         "auth",
         "guard",
         "cli",
-        "branches-api"
+        "management-api"
       ]
     }
   ],
@@ -294,7 +309,7 @@
       "citations": [
         {
           "path": "frontend/src/pages/login.tsx",
-          "line": 58
+          "line": 46
         }
       ]
     },
@@ -308,7 +323,7 @@
       "citations": [
         {
           "path": "frontend/src/lib/session.ts",
-          "line": 43
+          "line": 50
         }
       ]
     },
@@ -322,13 +337,13 @@
       "citations": [
         {
           "path": "backend/src/auth.rs",
-          "line": 104,
-          "end_line": 131
+          "line": 103,
+          "end_line": 130
         },
         {
           "path": "backend/src/auth.rs",
-          "line": 192,
-          "end_line": 202
+          "line": 191,
+          "end_line": 201
         }
       ]
     },
@@ -342,13 +357,13 @@
       "citations": [
         {
           "path": "backend/src/auth.rs",
-          "line": 82,
-          "end_line": 84
+          "line": 81,
+          "end_line": 83
         },
         {
           "path": "backend/src/auth.rs",
-          "line": 104,
-          "end_line": 108
+          "line": 103,
+          "end_line": 107
         }
       ]
     },
@@ -362,13 +377,13 @@
       "citations": [
         {
           "path": "backend/src/auth.rs",
-          "line": 86,
-          "end_line": 92
+          "line": 85,
+          "end_line": 91
         },
         {
           "path": "backend/src/auth.rs",
-          "line": 115,
-          "end_line": 123
+          "line": 114,
+          "end_line": 122
         }
       ]
     },
@@ -377,16 +392,16 @@
       "from": "session",
       "to": "guard",
       "label": "¿Sigo dentro?",
-      "detail": "GET /api/auth/me, cada vez que se abre o se recarga la web.",
+      "detail": "GET /api/auth/me: al abrir la web, al volver a la pestaña y después de guardar un cambio.",
       "citations": [
         {
           "path": "frontend/src/App.tsx",
-          "line": 61
+          "line": 50
         },
         {
           "path": "frontend/src/lib/session.ts",
-          "line": 47,
-          "end_line": 54
+          "line": 54,
+          "end_line": 61
         }
       ]
     },
@@ -399,13 +414,13 @@
       "citations": [
         {
           "path": "backend/src/auth.rs",
-          "line": 55,
-          "end_line": 69
+          "line": 54,
+          "end_line": 68
         },
         {
           "path": "backend/src/auth.rs",
-          "line": 134,
-          "end_line": 139
+          "line": 133,
+          "end_line": 138
         }
       ]
     },
@@ -417,8 +432,8 @@
       "citations": [
         {
           "path": "backend/src/auth.rs",
-          "line": 59,
-          "end_line": 68
+          "line": 58,
+          "end_line": 67
         }
       ]
     },
@@ -430,8 +445,12 @@
       "detail": "Exige el permiso dashboard.view. Sin él se muestra un aviso en lugar del panel.",
       "citations": [
         {
+          "path": "frontend/src/lib/pages.ts",
+          "line": 15
+        },
+        {
           "path": "frontend/src/App.tsx",
-          "line": 136
+          "line": 177
         }
       ]
     },
@@ -461,13 +480,13 @@
       "citations": [
         {
           "path": "backend/src/cli.rs",
-          "line": 25,
-          "end_line": 60
+          "line": 24,
+          "end_line": 59
         },
         {
           "path": "backend/src/cli.rs",
-          "line": 62,
-          "end_line": 84
+          "line": 61,
+          "end_line": 83
         }
       ]
     },
@@ -480,71 +499,90 @@
       "citations": [
         {
           "path": "PROGRESO.md",
-          "line": 75
+          "line": 85
         }
       ]
     },
     {
-      "id": "open-branches",
+      "id": "open-management",
       "from": "session",
-      "to": "branches-page",
+      "to": "management-page",
       "label": "Si tiene permiso",
-      "detail": "Exige el permiso branches.view.",
+      "detail": "Cada pantalla exige el suyo: branches.view, users.view o roles.manage. El de roles debe valer en todas las sucursales.",
       "citations": [
         {
+          "path": "frontend/src/lib/pages.ts",
+          "line": 11,
+          "end_line": 38
+        },
+        {
           "path": "frontend/src/App.tsx",
-          "line": 146
+          "line": 137
         }
       ]
     },
     {
-      "id": "save-branches",
-      "from": "branches-page",
-      "to": "branches-api",
+      "id": "save-management",
+      "from": "management-page",
+      "to": "management-api",
       "label": "Pide y guarda",
       "citations": [
         {
           "path": "frontend/src/lib/branches.ts",
-          "line": 22
+          "line": 28
         },
         {
-          "path": "frontend/src/lib/branches.ts",
-          "line": 34
+          "path": "frontend/src/lib/users.ts",
+          "line": 56
+        },
+        {
+          "path": "frontend/src/lib/roles.ts",
+          "line": 32
         }
       ]
     },
     {
       "id": "check-permission",
-      "from": "branches-api",
+      "from": "management-api",
       "to": "guard",
       "label": "¿Puede hacerlo?",
       "variant": "security",
-      "detail": "Sin el permiso, la API responde 403. Una sucursal ajena responde 404, como si no existiera.",
+      "detail": "Sin el permiso, la API responde 403. Nadie puede dar un permiso que no tiene ni editar a alguien con más poder.",
       "citations": [
         {
           "path": "backend/src/branches.rs",
-          "line": 65
+          "line": 64
         },
         {
-          "path": "backend/src/branches.rs",
-          "line": 121
+          "path": "backend/src/users.rs",
+          "line": 340,
+          "end_line": 350
+        },
+        {
+          "path": "backend/src/roles.rs",
+          "line": 190,
+          "end_line": 204
         }
       ]
     },
     {
-      "id": "store-branches",
-      "from": "branches-api",
+      "id": "store-management",
+      "from": "management-api",
       "to": "db",
-      "label": "Solo las suyas",
-      "detail": "Cada consulta se limita a las sucursales donde vale el permiso.",
+      "label": "Lee y guarda",
+      "detail": "En sucursales y usuarios, cada quien llega solo a los de las sucursales donde vale su permiso. Los roles son de toda la empresa.",
       "citations": [
         {
           "path": "backend/src/branches.rs",
-          "line": 69
+          "line": 68
         },
         {
-          "path": "backend/src/branches.rs",
-          "line": 125
+          "path": "backend/src/users.rs",
+          "line": 118
+        },
+        {
+          "path": "backend/src/roles.rs",
+          "line": 60
         }
       ]
     }
@@ -555,7 +593,7 @@
       "title": "Ya funciona",
       "items": [
         "Entrar y salir con usuarios reales.",
-        "Crear y editar sucursales y depósitos.",
+        "Crear y editar sucursales, depósitos, usuarios y roles.",
         "Cada rol abre solo lo que tiene permitido."
       ]
     },
