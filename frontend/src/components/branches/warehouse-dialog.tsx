@@ -1,11 +1,10 @@
 import type { ReactElement } from "react"
 
 import { ActiveField } from "@/components/form/active-field"
-import { FormDialog, type FieldErrors } from "@/components/form/form-dialog"
+import { FormDialog } from "@/components/form/form-dialog"
 import { TextField } from "@/components/form/text-field"
 import { useSaveWarehouse, type Branch, type Warehouse } from "@/lib/branches"
-
-const nameOf = (data: FormData) => String(data.get("name") ?? "").trim()
+import { text, type FieldErrors } from "@/lib/form"
 
 /** Agrega un depósito a la sucursal, o edita el que reciba. */
 export function WarehouseDialog({
@@ -26,11 +25,11 @@ export function WarehouseDialog({
       description={`Sucursal ${branch.name}`}
       success={warehouse ? "Depósito actualizado" : "Depósito agregado"}
       validate={(data): FieldErrors =>
-        nameOf(data) ? {} : { name: "Escribe el nombre." }
+        text(data, "name") ? {} : { name: "Escribe el nombre." }
       }
       onSubmit={(data) =>
         save.mutateAsync({
-          name: nameOf(data),
+          name: text(data, "name"),
           is_active: !warehouse || data.has("is_active"),
         })
       }

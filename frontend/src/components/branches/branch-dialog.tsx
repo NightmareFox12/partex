@@ -1,12 +1,10 @@
 import type { ReactElement } from "react"
 
 import { ActiveField } from "@/components/form/active-field"
-import { FormDialog, type FieldErrors } from "@/components/form/form-dialog"
+import { FormDialog } from "@/components/form/form-dialog"
 import { TextField } from "@/components/form/text-field"
 import { useSaveBranch, type Branch } from "@/lib/branches"
-
-const text = (data: FormData, name: string) =>
-  String(data.get(name) ?? "").trim()
+import { text, type FieldErrors } from "@/lib/form"
 
 function validate(data: FormData) {
   const errors: FieldErrors = {}
