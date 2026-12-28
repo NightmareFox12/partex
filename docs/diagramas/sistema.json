@@ -1,0 +1,466 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Partex: el sistema hoy",
+    "locale": "es",
+    "output": "sistema.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/NightmareFox12/partex.git",
+      "provider": "github",
+      "revision": "da1698887ead5a739444107050c2f24e1b8d99ca"
+    },
+    "legend": {
+      "entries": {
+        "frontend": {
+          "label": "Web"
+        },
+        "backend": {
+          "label": "API"
+        },
+        "cloud": {
+          "label": "De ejemplo"
+        }
+      }
+    }
+  },
+  "layout": {
+    "mode": "grid"
+  },
+  "components": [
+    {
+      "id": "throttle",
+      "type": "security",
+      "icon": "lock",
+      "label": "Freno de intentos",
+      "sublabel": "Bloquea 5 min tras 5 fallos",
+      "row": 0,
+      "col": 2,
+      "detail": "Cuenta los fallos por correo en la memoria de la API. Al reiniciarla, la cuenta empieza de cero.",
+      "sources": [
+        {
+          "path": "backend/src/throttle.rs",
+          "line": 7,
+          "end_line": 35
+        }
+      ]
+    },
+    {
+      "id": "login",
+      "type": "frontend",
+      "icon": "person",
+      "label": "Pantalla de login",
+      "sublabel": "Correo y contraseña",
+      "row": 1,
+      "col": 0,
+      "sources": [
+        {
+          "path": "frontend/src/pages/login.tsx",
+          "line": 33,
+          "end_line": 72
+        }
+      ]
+    },
+    {
+      "id": "session",
+      "type": "frontend",
+      "icon": "globe",
+      "label": "Control de la web",
+      "sublabel": "Elige la pantalla",
+      "row": 1,
+      "col": 1,
+      "detail": "Habla con la API y, según la sesión y los permisos, abre el login, el panel o un aviso de pantalla no disponible.",
+      "sources": [
+        {
+          "path": "frontend/src/App.tsx",
+          "line": 23,
+          "end_line": 116
+        },
+        {
+          "path": "frontend/src/lib/session.ts",
+          "line": 29,
+          "end_line": 60
+        }
+      ]
+    },
+    {
+      "id": "auth",
+      "type": "backend",
+      "icon": "server",
+      "label": "Inicio de sesión",
+      "sublabel": "API en Rust, claves Argon2id",
+      "row": 1,
+      "col": 2,
+      "detail": "Revisa la contraseña y crea una sesión de 7 días.",
+      "sources": [
+        {
+          "path": "backend/src/auth.rs",
+          "line": 72,
+          "end_line": 132
+        },
+        {
+          "path": "backend/src/password.rs",
+          "line": 24,
+          "end_line": 32
+        }
+      ]
+    },
+    {
+      "id": "db",
+      "type": "database",
+      "icon": "database",
+      "label": "Base de datos",
+      "sublabel": "PostgreSQL en Supabase",
+      "row": 1,
+      "col": 3,
+      "detail": "Guarda sucursales, depósitos, usuarios, roles, permisos y sesiones. La API pública de Supabase no puede leer las tablas.",
+      "sources": [
+        {
+          "path": "supabase/migrations/20261228160000_base_branches_users_roles.sql",
+          "line": 28,
+          "end_line": 100
+        },
+        {
+          "path": "supabase/migrations/20261228170000_auth_passwords_sessions.sql",
+          "line": 4,
+          "end_line": 17
+        }
+      ]
+    },
+    {
+      "id": "panel",
+      "type": "frontend",
+      "icon": "chart",
+      "label": "Panel admin",
+      "sublabel": "Tarjetas y gráficas",
+      "row": 2,
+      "col": 0,
+      "sources": [
+        {
+          "path": "frontend/src/pages/admin.tsx",
+          "line": 52,
+          "end_line": 60
+        }
+      ]
+    },
+    {
+      "id": "guard",
+      "type": "security",
+      "icon": "key",
+      "label": "Control de sesión",
+      "sublabel": "Exige sesión activa",
+      "row": 2,
+      "col": 2,
+      "detail": "Exige una sesión vigente y un usuario activo. Todavía no revisa permisos por acción.",
+      "sources": [
+        {
+          "path": "backend/src/auth.rs",
+          "line": 48,
+          "end_line": 70
+        }
+      ]
+    },
+    {
+      "id": "demo",
+      "type": "frontend",
+      "icon": "doc",
+      "tone": "amber",
+      "label": "Datos de ejemplo",
+      "sublabel": "Cifras inventadas",
+      "row": 3,
+      "col": 0,
+      "sources": [
+        {
+          "path": "frontend/src/lib/demo-data.ts",
+          "line": 4,
+          "end_line": 30
+        }
+      ]
+    },
+    {
+      "id": "cli",
+      "type": "backend",
+      "icon": "terminal",
+      "label": "Comandos de usuarios",
+      "sublabel": "Desde la terminal",
+      "row": 3,
+      "col": 2,
+      "sources": [
+        {
+          "path": "backend/src/cli.rs",
+          "line": 17,
+          "end_line": 84
+        }
+      ]
+    },
+    {
+      "id": "github",
+      "type": "external",
+      "icon": "sync",
+      "label": "GitHub",
+      "sublabel": "Rama main",
+      "row": 3,
+      "col": 3,
+      "detail": "La integración de Supabase con GitHub aplica las migraciones nuevas en cada push a main.",
+      "sources": [
+        {
+          "path": "PROGRESO.md",
+          "line": 67,
+          "label": "Cambios de base de datos"
+        }
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Web en React",
+      "wraps": [
+        "login",
+        "session",
+        "panel",
+        "demo"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "API en Rust",
+      "wraps": [
+        "throttle",
+        "auth",
+        "guard",
+        "cli"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "submit",
+      "from": "login",
+      "to": "session",
+      "label": "Envía datos",
+      "variant": "emphasis",
+      "citations": [
+        {
+          "path": "frontend/src/pages/login.tsx",
+          "line": 63,
+          "end_line": 66
+        }
+      ]
+    },
+    {
+      "id": "post-login",
+      "from": "session",
+      "to": "auth",
+      "label": "Pide entrar",
+      "variant": "emphasis",
+      "detail": "POST /api/auth/login",
+      "citations": [
+        {
+          "path": "frontend/src/lib/session.ts",
+          "line": 38,
+          "end_line": 47
+        }
+      ]
+    },
+    {
+      "id": "cookie",
+      "from": "auth",
+      "to": "session",
+      "label": "Cookie o rechazo",
+      "variant": "security",
+      "detail": "Si los datos son correctos, devuelve la cookie, el rol y los permisos. JavaScript no puede leer la cookie. Si no, responde 401.",
+      "citations": [
+        {
+          "path": "backend/src/auth.rs",
+          "line": 104,
+          "end_line": 131
+        },
+        {
+          "path": "backend/src/auth.rs",
+          "line": 192,
+          "end_line": 202
+        }
+      ]
+    },
+    {
+      "id": "attempts",
+      "from": "auth",
+      "to": "throttle",
+      "label": "¿Está bloqueado?",
+      "variant": "security",
+      "detail": "Si el correo está bloqueado, la API responde 429 sin revisar la contraseña.",
+      "citations": [
+        {
+          "path": "backend/src/auth.rs",
+          "line": 82,
+          "end_line": 84
+        },
+        {
+          "path": "backend/src/auth.rs",
+          "line": 104,
+          "end_line": 108
+        }
+      ]
+    },
+    {
+      "id": "create-session",
+      "from": "auth",
+      "to": "db",
+      "label": "Guarda la sesión",
+      "variant": "emphasis",
+      "detail": "Antes busca al usuario activo por su correo. De la sesión solo guarda el hash del token.",
+      "citations": [
+        {
+          "path": "backend/src/auth.rs",
+          "line": 86,
+          "end_line": 92
+        },
+        {
+          "path": "backend/src/auth.rs",
+          "line": 115,
+          "end_line": 123
+        }
+      ]
+    },
+    {
+      "id": "me",
+      "from": "session",
+      "to": "guard",
+      "label": "¿Sigo dentro?",
+      "detail": "GET /api/auth/me, cada vez que se abre o se recarga la web.",
+      "citations": [
+        {
+          "path": "frontend/src/App.tsx",
+          "line": 28,
+          "end_line": 38
+        },
+        {
+          "path": "frontend/src/lib/session.ts",
+          "line": 50,
+          "end_line": 55
+        }
+      ]
+    },
+    {
+      "id": "me-reply",
+      "from": "guard",
+      "to": "session",
+      "label": "Permisos o 401",
+      "variant": "security",
+      "citations": [
+        {
+          "path": "backend/src/auth.rs",
+          "line": 55,
+          "end_line": 69
+        },
+        {
+          "path": "backend/src/auth.rs",
+          "line": 134,
+          "end_line": 139
+        }
+      ]
+    },
+    {
+      "id": "check-session",
+      "from": "guard",
+      "to": "db",
+      "label": "Valida la sesión",
+      "citations": [
+        {
+          "path": "backend/src/auth.rs",
+          "line": 59,
+          "end_line": 68
+        }
+      ]
+    },
+    {
+      "id": "open-panel",
+      "from": "session",
+      "to": "panel",
+      "label": "Si tiene permiso",
+      "detail": "Exige el permiso dashboard.view. Sin él se muestra un aviso en lugar del panel.",
+      "citations": [
+        {
+          "path": "frontend/src/App.tsx",
+          "line": 102,
+          "end_line": 111
+        }
+      ]
+    },
+    {
+      "id": "demo-figures",
+      "from": "demo",
+      "to": "panel",
+      "label": "Llena las gráficas",
+      "variant": "dashed",
+      "citations": [
+        {
+          "path": "frontend/src/pages/admin.tsx",
+          "line": 14
+        },
+        {
+          "path": "frontend/src/pages/admin.tsx",
+          "line": 54
+        }
+      ]
+    },
+    {
+      "id": "manage-users",
+      "from": "cli",
+      "to": "db",
+      "label": "Crea usuarios",
+      "detail": "También cambia contraseñas; al hacerlo, cierra las sesiones abiertas de ese usuario.",
+      "citations": [
+        {
+          "path": "backend/src/cli.rs",
+          "line": 25,
+          "end_line": 60
+        },
+        {
+          "path": "backend/src/cli.rs",
+          "line": 62,
+          "end_line": 84
+        }
+      ]
+    },
+    {
+      "id": "migrate",
+      "from": "github",
+      "to": "db",
+      "label": "Actualiza tablas",
+      "variant": "dashed",
+      "citations": [
+        {
+          "path": "PROGRESO.md",
+          "line": 67
+        }
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Ya funciona",
+      "items": [
+        "Entrar y salir con usuarios reales.",
+        "El panel solo se abre si el rol lo permite."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Todavía es de ejemplo",
+      "items": [
+        "Las cifras y gráficas del panel no son ventas reales."
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "Aún no existe",
+      "items": [
+        "Inventario, caja, tienda pública, Telegram y app móvil."
+      ]
+    }
+  ]
+}

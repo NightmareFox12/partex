@@ -38,6 +38,7 @@ Qué está hecho, qué sigue y qué falta decidir. El alcance completo está en 
 - [x] Usan un Postgres temporal en memoria: no tocan Supabase ni Docker.
 
 ### General
+- [x] Diagrama del sistema, hecho con Archify: abrir `docs/diagramas/sistema.html` en el navegador. Muestra lo construido hasta el 28/12/2026; se regenera desde `sistema.json`.
 - [x] Rutas con React Router: `/login`, `/app` y página 404. `/` lleva a `/app` hasta que exista la landing.
 - [x] Avisos con color (Sonner): éxito, error, información y advertencia.
 
