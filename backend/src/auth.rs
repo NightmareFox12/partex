@@ -40,7 +40,7 @@ pub struct SessionInfo {
 /// Usuario de la petición. Ponerlo como argumento exige haber iniciado sesión.
 #[derive(FromRow)]
 pub struct CurrentUser {
-    id: Uuid,
+    pub id: Uuid,
     full_name: String,
     email: String,
 }
