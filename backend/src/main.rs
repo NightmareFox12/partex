@@ -27,6 +27,7 @@ async fn main() -> Result<(), Box<dyn Error>> {
         .connect_lazy_with(config.database);
 
     let app = Router::new()
+        .route("/", get(health::health))
         .route("/health", get(health::health))
         .with_state(pool);
 

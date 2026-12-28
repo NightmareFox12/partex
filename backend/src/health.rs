@@ -6,6 +6,7 @@ use sqlx::PgPool;
 pub struct Health {
     status: &'static str,
     database: &'static str,
+    message: &'static str,
 }
 
 /// 200 si la API y la base de datos responden; 503 si la base no contesta.
@@ -16,6 +17,7 @@ pub async fn health(State(pool): State<PgPool>) -> (StatusCode, Json<Health>) {
             Json(Health {
                 status: "ok",
                 database: "ok",
+                message: "Partex API funcionando y conectada a la base de datos",
             }),
         ),
         Err(error) => {
@@ -26,6 +28,7 @@ pub async fn health(State(pool): State<PgPool>) -> (StatusCode, Json<Health>) {
                 Json(Health {
                     status: "degraded",
                     database: "error",
+                    message: "Partex API funcionando, pero sin conexión a la base de datos",
                 }),
             )
         }
