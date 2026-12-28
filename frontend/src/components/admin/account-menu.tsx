@@ -19,6 +19,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import type { Session } from "@/lib/session"
 
 const THEMES = [
   { value: "light", label: "Claro", icon: IconSun },
@@ -26,8 +27,21 @@ const THEMES = [
   { value: "system", label: "Sistema", icon: IconDeviceDesktop },
 ] as const
 
-// Cuenta provisional: los datos reales vendrán con la sesión de la API.
-export function AccountMenu({ onLogout }: { onLogout: () => void }) {
+const initials = (name: string) =>
+  name
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((word) => word[0]?.toUpperCase())
+    .join("")
+
+export function AccountMenu({
+  session,
+  onLogout,
+}: {
+  session: Session
+  onLogout: () => void
+}) {
   const { theme, setTheme } = useTheme()
 
   return (
@@ -42,15 +56,17 @@ export function AccountMenu({ onLogout }: { onLogout: () => void }) {
         }
       >
         <Avatar>
-          <AvatarFallback>AD</AvatarFallback>
+          <AvatarFallback>{initials(session.full_name)}</AvatarFallback>
         </Avatar>
-        <span className="hidden sm:inline">Administrador</span>
+        <span className="hidden sm:inline">{session.full_name}</span>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-56">
         <DropdownMenuGroup>
           <DropdownMenuLabel>
-            <span className="block text-sm text-foreground">Administrador</span>
-            Sesión simulada
+            <span className="block text-sm text-foreground">
+              {session.full_name}
+            </span>
+            {session.email}
           </DropdownMenuLabel>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
