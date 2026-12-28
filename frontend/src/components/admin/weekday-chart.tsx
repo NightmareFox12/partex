@@ -40,6 +40,7 @@ export function WeekdayChart({
             <CartesianGrid vertical={false} />
             <XAxis
               dataKey="day"
+              interval={0}
               tickLine={false}
               axisLine={false}
               tick={tick}
