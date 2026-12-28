@@ -9,6 +9,8 @@ tests/
 ├── dashboard/    Panel admin
 ├── database/     Permisos, roles y seguridad de las tablas
 ├── navigation/   Rutas, accesos y 404
+├── roles/        Roles, permisos y color
+├── users/        Usuarios y quién puede administrarlos
 └── support/      Lo que comparten las pruebas (no contiene pruebas)
 ```
 

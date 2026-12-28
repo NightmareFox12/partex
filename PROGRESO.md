@@ -3,11 +3,12 @@
 Qué está hecho, qué sigue y qué falta decidir. El alcance completo está en [PLAN.md](PLAN.md).
 
 **Última actualización:** 28/12/2026
-**Etapa actual:** Fase 1. Parte visual lista, base de datos creada y API en Rust conectada. Login y sucursales funcionan con datos reales.
+**Etapa actual:** Fase 1 lista: login, sucursales, usuarios y roles funcionan con datos reales. Sigue la Fase 2.
 
 ## Siguiente paso
 
-- [ ] Pantalla de usuarios y roles, con el diálogo para crear y clonar roles con color.
+- [ ] Fase 2: catálogo de repuestos (SKU, OEM, marca, equivalencias, compatibilidad y ubicación).
+- [ ] Fase 2: tasa BCV automática con histórico y cambio manual.
 
 ## Hecho
 
@@ -26,6 +27,13 @@ Qué está hecho, qué sigue y qué falta decidir. El alcance completo está en 
 - [x] Quien tiene el rol en una sola sucursal solo ve y edita esa. Crear sucursales exige el permiso en todas.
 - [x] No aparece con **Simular Login**: esa sesión no existe en la API. Hay que entrar con una cuenta de [CUENTAS.md](CUENTAS.md).
 
+### Usuarios y roles (`/app/users` y `/app/roles`)
+- [x] Crear, editar y desactivar usuarios, con uno o varios roles, cada uno en una sucursal o en todas.
+- [x] Cambiar la contraseña de otro. Eso o desactivarlo cierra sus sesiones.
+- [x] Crear, clonar, editar y eliminar roles, con permisos y color. Vista previa del color en el diálogo.
+- [x] El color del rol tiñe el menú, el encabezado y los botones. Con varios roles, manda el primero que tenga color.
+- [x] Si cambian un rol, el servidor lo aplica de inmediato y el menú se actualiza al volver a la pestaña.
+
 ### Base de datos
 - [x] Primera migración aplicada en Supabase desde GitHub: sucursales, depósitos, usuarios, roles y permisos. Las tablas nacen cerradas para la API pública (RLS sin políticas).
 - [x] `.env` ignorado por git.
@@ -38,7 +46,7 @@ Qué está hecho, qué sigue y qué falta decidir. El alcance completo está en 
 - [x] Recarga automática: correr `bacon` dentro de `backend/`.
 
 ### Pruebas (`tests/`)
-- [x] Una sola carpeta para web, API y base de datos, dividida por módulo. 58 pruebas de login, sesiones, rutas, panel, sucursales y roles. Cómo correrlas y dónde va cada una: [tests/README.md](tests/README.md).
+- [x] Una sola carpeta para web, API y base de datos, dividida por módulo. 87 pruebas de login, sesiones, rutas, panel, sucursales, usuarios y roles. Cómo correrlas y dónde va cada una: [tests/README.md](tests/README.md).
 - [x] Usan un Postgres temporal en memoria: no tocan Supabase ni Docker.
 
 ### General
@@ -67,6 +75,8 @@ La protección de `/app` solo decide qué pantalla se ve. Cada ruta nueva de la 
 - **El login lo maneja la API en Rust**, con sesiones guardadas en la base de datos en lugar de JWT: así se pueden cerrar al instante.
 - **Edge Functions de Supabase permitidas** cuando hagan falta. Anotar aquí cada una que se cree, porque el VPS del cliente tendrá que poder ejecutarla.
 - **Se desarrolla contra Supabase en la nube.** Supabase local, cuando el proyecto esté cerca del 80 %.
+- **Quién puede administrar a quién:** nadie puede dar un permiso que no tiene, ni editar a alguien con más permisos, ni cambiar sus propios roles o desactivarse. Así siempre queda un administrador. El rol Admin solo cambia de color.
+- **Colores de los roles:** una lista fija que se lee bien en claro y oscuro (`frontend/src/index.css`, `frontend/src/lib/accents.ts` y `backend/src/roles.rs`).
 - **Colores:** se usan los del theme de shadcn (`frontend/src/index.css`), sin pintar a mano.
 - **Pruebas:** cada módulo nuevo se entrega con las suyas en `tests/<módulo>/`.
 - **Diagramas:** uno por archivo en `docs/diagrams/<módulo>/AAAA-MM-DD.html`, con su `.json` para editarlo y la fecha en el título. Cuando un módulo cambia se crea uno nuevo; los anteriores no se tocan, son el histórico.

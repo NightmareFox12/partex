@@ -7,7 +7,7 @@ const web = new URL(WEB_URL)
 export default defineConfig({
   testMatch: "**/*.spec.ts",
   outputDir: "test-results",
-  workers: 2,
+  workers: 4,
   forbidOnly: !!process.env.CI,
   reporter: [["list"], ["html", { open: "never" }]],
   use: {
