@@ -79,14 +79,16 @@
 - [ ] **Botón `wa.me/`:** abre WhatsApp con el resumen del código `#RES-XXXX` por si el cliente quiere enviar foto de la muestra o confirmar medidas antes de pasar a retirar.
 - _Meta:_ Un mecánico busca una pastilla de freno en `/tienda`, la reserva sin crear cuenta, Telegram avisa a la tienda y al llegar solo dice su código en caja.
 
-#### Fase 5: La Estrella Móvil (Flutter Offline-First)
+#### Fase 5: El Cierre Comercial (Landing Page + Video Demo)
+
+- [ ] Landing Page (`/`) mostrando capturas reales y el video demo.
+- [ ] Guion corto del video usando la historia de **"Una reserva de repuesto en 60 segundos"** (Cliente busca por carro/OEM en `/tienda` → Reserva `#RES-XXXX` → Alerta en Telegram → _Picking_ en Flutter → Cliente llega, paga en Caja/POS y sale su ticket), incluyendo un corte rápido con los **distintos colores por rol** y la actualización automática de **tasa Dólar/Euro BCV**.
+
+#### Fase 6: La Estrella Móvil (Flutter Offline-First)
+
+> **Se deja de último:** no empezar Flutter hasta terminar todas las fases anteriores.
 
 - [ ] Drift (SQLite) para catálogo local y sincronización con Rust.
 - [ ] Modo Almacenista: escáner de código de barras con cámara para recepción de proveedores, conteos cíclicos y _picking_ de Reservas Web (`#RES-XXXX`) guiado por pasillo/estante.
 - [ ] Modo Mostrador / Piso (consulta de compatibilidad, precio y stock en otras sucursales) y Modo Gerencia.
 - _Meta:_ Grabar un video real escaneando la caja de un repuesto con la cámara del teléfono y viendo cómo se actualiza la pantalla de la PC al segundo.
-
-#### Fase 6: El Cierre Comercial (Landing Page + Video Demo)
-
-- [ ] Landing Page (`/`) mostrando capturas reales y el video demo.
-- [ ] Guion corto del video usando la historia de **"Una reserva de repuesto en 60 segundos"** (Cliente busca por carro/OEM en `/tienda` → Reserva `#RES-XXXX` → Alerta en Telegram → _Picking_ en Flutter → Cliente llega, paga en Caja/POS y sale su ticket), incluyendo un corte rápido con los **distintos colores por rol** y la actualización automática de **tasa Dólar/Euro BCV**.
