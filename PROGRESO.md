@@ -7,7 +7,6 @@ Qué está hecho, qué sigue y qué falta decidir. El alcance completo está en 
 
 ## Siguiente paso
 
-- [ ] Comprobar que Supabase aplicó la primera migración (inicio del proyecto → "Last migration").
 - [ ] Decidir quién maneja el login (ver "Por decidir") y conectarlo.
 
 ## Hecho
@@ -23,7 +22,7 @@ Qué está hecho, qué sigue y qué falta decidir. El alcance completo está en 
 - [x] Arrastrar para ordenar, en dos zonas que no se mezclan. Incluye aviso, ayuda en "?" y restablecer.
 
 ### Base de datos
-- [x] Primera migración escrita y probada en local: sucursales, depósitos, usuarios, roles y permisos. Las tablas nacen cerradas para la API pública (RLS sin políticas).
+- [x] Primera migración aplicada en Supabase desde GitHub: sucursales, depósitos, usuarios, roles y permisos. Las tablas nacen cerradas para la API pública (RLS sin políticas).
 - [x] `.env` ignorado por git.
 
 ### General
