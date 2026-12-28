@@ -1,12 +1,15 @@
 mod auth;
 mod branches;
 mod cli;
+mod common;
 mod config;
 mod error;
 mod health;
 mod password;
 mod permissions;
+mod roles;
 mod throttle;
+mod users;
 
 use std::{error::Error, time::Duration};
 
@@ -61,6 +64,12 @@ async fn main() -> Result<(), Box<dyn Error>> {
             post(branches::create_warehouse),
         )
         .route("/api/warehouses/{id}", put(branches::update_warehouse))
+        .route("/api/users", get(users::list).post(users::create))
+        .route("/api/users/options", get(users::options))
+        .route("/api/users/{id}", put(users::update))
+        .route("/api/users/{id}/password", put(users::set_password))
+        .route("/api/roles", get(roles::list).post(roles::create))
+        .route("/api/roles/{id}", put(roles::update).delete(roles::delete))
         .with_state(AppState {
             pool,
             throttle: LoginThrottle::default(),

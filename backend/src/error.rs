@@ -23,6 +23,8 @@ pub enum AppError {
         field: &'static str,
         message: &'static str,
     },
+    /// No se puede borrar: algo lo está usando.
+    InUse(&'static str),
     Internal,
 }
 
@@ -69,6 +71,7 @@ impl IntoResponse for AppError {
             ),
             Self::Invalid { message, .. } => (StatusCode::UNPROCESSABLE_ENTITY, "invalid", message),
             Self::Conflict { message, .. } => (StatusCode::CONFLICT, "conflict", message.into()),
+            Self::InUse(message) => (StatusCode::CONFLICT, "in_use", message.into()),
             Self::Internal => (
                 StatusCode::INTERNAL_SERVER_ERROR,
                 "internal",

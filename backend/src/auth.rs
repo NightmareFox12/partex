@@ -12,7 +12,6 @@ use crate::{error::AppError, password, throttle::LoginThrottle};
 
 const COOKIE_NAME: &str = "partex_session";
 const SESSION_DAYS: i32 = 7;
-const MAX_PASSWORD_BYTES: usize = 256;
 
 #[derive(Deserialize)]
 pub struct Credentials {
@@ -76,7 +75,7 @@ pub async fn login(
     Json(credentials): Json<Credentials>,
 ) -> Result<(CookieJar, Json<SessionInfo>), AppError> {
     let email = credentials.email.trim().to_lowercase();
-    if email.len() > 254 || credentials.password.len() > MAX_PASSWORD_BYTES {
+    if email.len() > 254 || credentials.password.len() > password::MAX_BYTES {
         return Err(AppError::InvalidCredentials);
     }
     if throttle.is_blocked(&email) {
