@@ -4,6 +4,7 @@ import { toast } from "sonner"
 
 import { LoginSlideshow } from "@/components/auth/login-slideshow"
 import { SimulateLoginDialog } from "@/components/auth/simulate-login-dialog"
+import { Required } from "@/components/form/required"
 import { Button } from "@/components/ui/button"
 import {
   Field,
@@ -21,14 +22,6 @@ import {
 import { login, type RoleId, type Session } from "@/lib/session"
 
 type Errors = { email?: string; password?: string }
-
-function Required() {
-  return (
-    <span aria-hidden="true" className="-ms-1 text-destructive">
-      *
-    </span>
-  )
-}
 
 export function LoginPage({
   onLogin,
