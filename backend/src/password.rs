@@ -7,6 +7,11 @@ use argon2::{
     },
 };
 
+use crate::error::AppError;
+
+pub const MIN_CHARS: usize = 10;
+pub const MAX_BYTES: usize = 256;
+
 /// Se compara contra este hash cuando el correo no existe, para que la
 /// respuesta tarde lo mismo y no revele qué correos están registrados.
 static DUMMY_HASH: LazyLock<String> =
@@ -18,6 +23,24 @@ pub fn hash(password: &str) -> Result<String, Error> {
     Ok(Argon2::default()
         .hash_password(password.as_bytes(), &salt)?
         .to_string())
+}
+
+/// Revisa el largo de una contraseña nueva y devuelve su hash.
+pub async fn hash_new(password: String) -> Result<String, AppError> {
+    if password.chars().count() < MIN_CHARS || password.len() > MAX_BYTES {
+        return Err(AppError::invalid(
+            "password",
+            format!("Usa mínimo {MIN_CHARS} caracteres."),
+        ));
+    }
+    tokio::task::spawn_blocking(move || hash(&password))
+        .await
+        .map_err(|error| error.to_string())
+        .and_then(|result| result.map_err(|error| error.to_string()))
+        .map_err(|error| {
+            tracing::error!(%error, "no se pudo generar el hash de la contraseña");
+            AppError::Internal
+        })
 }
 
 /// Lento a propósito: llamar dentro de `spawn_blocking`.

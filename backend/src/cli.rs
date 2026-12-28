@@ -7,9 +7,8 @@ use std::{
 
 use sqlx::{PgPool, types::Uuid};
 
-use crate::password;
+use crate::password::{self, MIN_CHARS};
 
-const MIN_PASSWORD_CHARS: usize = 10;
 const USAGE: &str = "comandos:
   backend create-user <correo> <nombre> <rol>
   backend set-password <correo>";
@@ -96,8 +95,8 @@ fn read_password() -> Result<String, Box<dyn Error>> {
         io::stdin().read_line(&mut line)?;
         line.trim_end_matches(['\r', '\n']).to_owned()
     };
-    if password.chars().count() < MIN_PASSWORD_CHARS {
-        return Err(format!("mínimo {MIN_PASSWORD_CHARS} caracteres").into());
+    if password.chars().count() < MIN_CHARS {
+        return Err(format!("mínimo {MIN_CHARS} caracteres").into());
     }
     Ok(password)
 }
