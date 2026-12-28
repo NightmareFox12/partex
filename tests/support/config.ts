@@ -8,7 +8,11 @@ export const ACCOUNTS = {
   admin: { email: "admin@test.local", name: "Ana Admin", role: "Admin" },
   cashier: { email: "cajero@test.local", name: "Caro Caja", role: "Cajero" },
   /** Solo para probar el bloqueo: termina bloqueada. */
-  blocked: { email: "bloqueo@test.local", name: "Beto Bloqueo", role: "Cajero" },
+  blocked: {
+    email: "bloqueo@test.local",
+    name: "Beto Bloqueo",
+    role: "Cajero",
+  },
   /** Desactivada después de iniciar sesión. */
   inactive: { email: "inactivo@test.local", name: "Ina Activa", role: "Admin" },
 } as const
