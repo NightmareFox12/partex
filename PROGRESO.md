@@ -43,12 +43,13 @@ La protección de `/app` solo decide qué pantalla se ve. La seguridad real la d
 - **Una empresa por instalación:** el dueño compra un solo VPS, se instala una vez y todas las sucursales entran ahí, cada quien según su rol. Las tablas no llevan `company_id`; sí `branch_id` donde haga falta.
 - **Flutter va de último**, después de todas las demás fases.
 - **La base de datos se puede cambiar con libertad** durante el desarrollo: borrar, editar y rehacer tablas.
+- **Edge Functions de Supabase permitidas** cuando hagan falta. Anotar aquí cada una que se cree, porque el VPS del cliente tendrá que poder ejecutarla.
 - **Colores:** se usan los del theme de shadcn (`frontend/src/index.css`), sin pintar a mano.
 - **Commits sin co-autor.**
 
 ## Por decidir
 
-- [ ] **¿Quién maneja el login?** Propuesta: la API en Rust con JWT, como dice el plan, y Supabase solo como Postgres durante el desarrollo. Así el VPS no depende de Supabase.
+- [ ] **¿Quién maneja el login?** Propuesta: la API en Rust con JWT, como dice el plan, o Supabase Auth. Con Rust, el login no depende de Supabase en el VPS.
 - [ ] **Reservas:** cuánto dura el apartado, qué pasa al vencer y cómo evitar reservas falsas.
 - [ ] **Tasa BCV:** qué tasa se usa si falla el scraping. Cada venta debería guardar la suya.
 - [ ] **Usuario con roles distintos por sucursal:** cómo elige la sucursal activa.
@@ -56,6 +57,7 @@ La protección de `/app` solo decide qué pantalla se ve. La seguridad real la d
 
 ## Antes de publicar
 
+- [ ] Si se usan Edge Functions: definir si el VPS lleva Supabase self-hosted o si se conecta a un proyecto en la nube.
 - [ ] Configurar el hosting para que devuelva `index.html` en todas las rutas; si no, recargar en `/app` da 404.
 - [ ] Guardar las fotos de Unsplash en el proyecto si la instalación puede quedarse sin internet.
 - [ ] Probar en un teléfono real el arrastre del panel.
