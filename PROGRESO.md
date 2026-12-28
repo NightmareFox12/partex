@@ -50,7 +50,7 @@ La protección de `/app` solo decide qué pantalla se ve. La seguridad real la d
 - **Edge Functions de Supabase permitidas** cuando hagan falta. Anotar aquí cada una que se cree, porque el VPS del cliente tendrá que poder ejecutarla.
 - **Colores:** se usan los del theme de shadcn (`frontend/src/index.css`), sin pintar a mano.
 - **Commits:** máximo 5 archivos por tanda, con mensajes descriptivos y sin co-autor.
-- **Cambios de base de datos:** siempre como archivo nuevo en `supabase/migrations/`; no se edita una migración ya aplicada.
+- **Cambios de base de datos:** siempre como archivo nuevo en `supabase/migrations/`; no se edita una migración ya aplicada. Supabase las aplica con cada push a `main` ("Deploy to production" activo en la integración con GitHub, directorio `.`); no se pega SQL a mano en el SQL Editor.
 
 ## Por decidir
 
