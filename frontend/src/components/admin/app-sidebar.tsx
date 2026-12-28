@@ -7,6 +7,7 @@ import {
   IconPackages,
   IconUserShield,
 } from "@tabler/icons-react"
+import { NavLink, useLocation } from "react-router"
 
 import {
   Sidebar,
@@ -30,6 +31,8 @@ const UPCOMING = [
 ]
 
 export function AppSidebar({ onLogout }: { onLogout: () => void }) {
+  const { pathname } = useLocation()
+
   return (
     <Sidebar collapsible="icon">
       <SidebarHeader className="h-14 justify-center border-b px-4 group-data-[collapsible=icon]:px-2">
@@ -42,7 +45,11 @@ export function AppSidebar({ onLogout }: { onLogout: () => void }) {
           <SidebarGroupContent>
             <SidebarMenu>
               <SidebarMenuItem>
-                <SidebarMenuButton isActive aria-current="page" tooltip="Panel">
+                <SidebarMenuButton
+                  isActive={pathname === "/app"}
+                  render={<NavLink to="/app" end />}
+                  tooltip="Panel"
+                >
                   <IconLayoutDashboard />
                   <span>Panel</span>
                 </SidebarMenuButton>
