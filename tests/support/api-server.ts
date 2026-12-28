@@ -74,8 +74,14 @@ function createUser({
 await db.exec(`
   insert into roles (name) values ('Encargado');
   insert into role_permissions (role_id, permission_key)
-    select id, unnest(array['branches.view', 'branches.manage'])
+    select id, unnest(array['branches.view', 'branches.manage',
+                            'users.view', 'users.manage'])
     from roles where name = 'Encargado';
+  -- También lo que puede un cajero, para poder nombrar cajeros.
+  insert into role_permissions (role_id, permission_key)
+    select e.id, rp.permission_key
+    from roles e, roles c join role_permissions rp on rp.role_id = c.id
+    where e.name = 'Encargado' and c.name = 'Cajero';
 `)
 for (const { code, name } of Object.values(BRANCHES)) {
   await db.query(
