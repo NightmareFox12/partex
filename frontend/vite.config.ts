@@ -6,6 +6,10 @@ import { defineConfig } from "vite"
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  server: {
+    // La API en Rust; mismo origen, así la cookie de sesión funciona sin CORS.
+    proxy: { "/api": "http://127.0.0.1:3000" },
+  },
   resolve: {
     alias: {
       "@": resolve(import.meta.dirname, "./src"),

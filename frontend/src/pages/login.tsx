@@ -18,7 +18,7 @@ import {
   InputGroupButton,
   InputGroupInput,
 } from "@/components/ui/input-group"
-import type { RoleId } from "@/lib/session"
+import { login, type RoleId, type Session } from "@/lib/session"
 
 type Errors = { email?: string; password?: string }
 
@@ -31,14 +31,17 @@ function Required() {
 }
 
 export function LoginPage({
+  onLogin,
   onSimulate,
 }: {
+  onLogin: (session: Session) => void
   onSimulate: (role: RoleId) => void
 }) {
   const [errors, setErrors] = useState<Errors>({})
+  const [pending, setPending] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const form = event.currentTarget
     const data = new FormData(form)
@@ -50,17 +53,22 @@ export function LoginPage({
       next.email = "Escribe un correo válido, como nombre@tienda.com."
     if (!data.get("password")) next.password = "Escribe tu contraseña."
 
+    setErrors(next)
     if (next.email || next.password) {
       const invalid = next.email ? "email" : "password"
       form.querySelector<HTMLInputElement>(`#${invalid}`)?.focus()
-    } else {
-      // TODO: autenticar contra la API cuando exista.
-      toast.error("No se pudo iniciar sesión", {
-        description:
-          "El inicio de sesión todavía no está conectado al servidor.",
-      })
+      return
     }
-    setErrors(next)
+
+    setPending(true)
+    try {
+      onLogin(await login(email, String(data.get("password"))))
+    } catch (error) {
+      toast.error("No se pudo iniciar sesión", {
+        description: (error as Error).message,
+      })
+      setPending(false)
+    }
   }
 
   return (
@@ -132,8 +140,8 @@ export function LoginPage({
               </Field>
 
               <div className="flex flex-col gap-3">
-                <Button type="submit" size="lg">
-                  Iniciar sesión
+                <Button type="submit" size="lg" disabled={pending}>
+                  {pending ? "Entrando…" : "Iniciar sesión"}
                 </Button>
                 {import.meta.env.DEV && (
                   <SimulateLoginDialog onSelect={onSimulate} />
