@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react"
 import { IconEye, IconEyeOff } from "@tabler/icons-react"
+import { toast } from "sonner"
 
 import { BrakeDiscDrawing } from "@/components/auth/brake-disc-drawing"
 import { SimulateLoginDialog } from "@/components/auth/simulate-login-dialog"
@@ -19,7 +20,7 @@ import {
 } from "@/components/ui/input-group"
 import type { RoleId } from "@/lib/session"
 
-type Errors = { email?: string; password?: string; form?: string }
+type Errors = { email?: string; password?: string }
 
 function Required() {
   return (
@@ -54,7 +55,10 @@ export function LoginPage({
       form.querySelector<HTMLInputElement>(`#${invalid}`)?.focus()
     } else {
       // TODO: autenticar contra la API cuando exista.
-      next.form = "El inicio de sesión todavía no está conectado al servidor."
+      toast.error("No se pudo iniciar sesión", {
+        description:
+          "El inicio de sesión todavía no está conectado al servidor.",
+      })
     }
     setErrors(next)
   }
@@ -126,8 +130,6 @@ export function LoginPage({
                 </InputGroup>
                 <FieldError id="password-error">{errors.password}</FieldError>
               </Field>
-
-              <FieldError>{errors.form}</FieldError>
 
               <div className="flex flex-col gap-3">
                 <Button type="submit" size="lg">
