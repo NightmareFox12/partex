@@ -1,7 +1,5 @@
 import { useState } from "react"
 
-import { AccountMenu } from "@/components/admin/account-menu"
-import { AppSidebar } from "@/components/admin/app-sidebar"
 import { BreakdownChart } from "@/components/admin/breakdown-chart"
 import { DashboardHelp, DashboardTip } from "@/components/admin/dashboard-help"
 import { LowStockTable } from "@/components/admin/low-stock-table"
@@ -9,15 +7,9 @@ import { SalesChart } from "@/components/admin/sales-chart"
 import { PieBreakdown } from "@/components/admin/pie-breakdown"
 import { WeekdayChart } from "@/components/admin/weekday-chart"
 import { WidgetGrid, type Widget } from "@/components/admin/widget-grid"
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
-import {
-  SidebarInset,
-  SidebarProvider,
-  SidebarTrigger,
-} from "@/components/ui/sidebar"
 import { useWidgetOrder } from "@/hooks/use-widget-order"
 import { getSummary, LOW_STOCK, type Period } from "@/lib/demo-data"
 import { formatPercent, formatUsd } from "@/lib/format"
@@ -57,7 +49,7 @@ function Stat({
   )
 }
 
-export function AdminPage({ onLogout }: { onLogout: () => void }) {
+export default function AdminPage() {
   const [period, setPeriod] = useState<Period>(30)
   const summary = getSummary(period)
   const direction = summary.change >= 0 ? "más" : "menos"
@@ -185,57 +177,43 @@ export function AdminPage({ onLogout }: { onLogout: () => void }) {
   const charts = inZone(CHART_IDS)
 
   return (
-    <SidebarProvider>
-      <AppSidebar onLogout={onLogout} />
-      <SidebarInset className="min-w-0">
-        <header className="flex h-14 shrink-0 items-center gap-3 border-b px-4">
-          <SidebarTrigger aria-label="Mostrar u ocultar el menú" />
-          <Badge variant="secondary">Admin</Badge>
-          <Badge variant="outline" className="ms-auto">
-            Datos de ejemplo
-          </Badge>
-          <AccountMenu onLogout={onLogout} />
-        </header>
-
-        <div className="mx-auto flex w-full max-w-7xl flex-col gap-4 p-4 md:p-6">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <h1 className="font-heading text-2xl font-semibold">Panel</h1>
-            <div className="flex items-center gap-1">
-              <div role="group" aria-label="Período" className="flex gap-1">
-                {PERIODS.map((days) => (
-                  <Button
-                    key={days}
-                    size="sm"
-                    variant={period === days ? "secondary" : "ghost"}
-                    aria-pressed={period === days}
-                    onClick={() => setPeriod(days)}
-                  >
-                    {days} días
-                  </Button>
-                ))}
-              </div>
-              <DashboardHelp onReset={resetOrder} />
-            </div>
+    <div className="mx-auto flex w-full max-w-7xl flex-col gap-4 p-4 md:p-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="font-heading text-2xl font-semibold">Panel</h1>
+        <div className="flex items-center gap-1">
+          <div role="group" aria-label="Período" className="flex gap-1">
+            {PERIODS.map((days) => (
+              <Button
+                key={days}
+                size="sm"
+                variant={period === days ? "secondary" : "ghost"}
+                aria-pressed={period === days}
+                onClick={() => setPeriod(days)}
+              >
+                {days} días
+              </Button>
+            ))}
           </div>
-
-          <DashboardTip />
-
-          <WidgetGrid
-            widgets={stats}
-            onReorder={(ids) => saveOrder([...ids, ...charts.map((w) => w.id)])}
-          />
-
-          <div className="mt-4 flex items-center gap-4">
-            <h2 className="font-heading text-lg font-semibold">Gráficas</h2>
-            <Separator className="flex-1" />
-          </div>
-
-          <WidgetGrid
-            widgets={charts}
-            onReorder={(ids) => saveOrder([...stats.map((w) => w.id), ...ids])}
-          />
+          <DashboardHelp onReset={resetOrder} />
         </div>
-      </SidebarInset>
-    </SidebarProvider>
+      </div>
+
+      <DashboardTip />
+
+      <WidgetGrid
+        widgets={stats}
+        onReorder={(ids) => saveOrder([...ids, ...charts.map((w) => w.id)])}
+      />
+
+      <div className="mt-4 flex items-center gap-4">
+        <h2 className="font-heading text-lg font-semibold">Gráficas</h2>
+        <Separator className="flex-1" />
+      </div>
+
+      <WidgetGrid
+        widgets={charts}
+        onReorder={(ids) => saveOrder([...stats.map((w) => w.id), ...ids])}
+      />
+    </div>
   )
 }

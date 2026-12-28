@@ -2,7 +2,7 @@ import { useState, type FormEvent } from "react"
 import { IconEye, IconEyeOff } from "@tabler/icons-react"
 import { toast } from "sonner"
 
-import { BrakeDiscDrawing } from "@/components/auth/brake-disc-drawing"
+import { LoginSlideshow } from "@/components/auth/login-slideshow"
 import { SimulateLoginDialog } from "@/components/auth/simulate-login-dialog"
 import { Button } from "@/components/ui/button"
 import {
@@ -149,9 +149,7 @@ export function LoginPage({
         </div>
       </div>
 
-      <div className="hidden items-center justify-center bg-primary p-12 text-primary-foreground lg:flex">
-        <BrakeDiscDrawing className="max-h-[80svh] w-full max-w-xl" />
-      </div>
+      <LoginSlideshow className="hidden lg:block" />
     </main>
   )
 }
