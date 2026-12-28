@@ -2,9 +2,9 @@
   "schema_version": 1,
   "diagram_type": "architecture",
   "meta": {
-    "title": "Partex: el sistema hoy",
+    "title": "Partex: el sistema al 28/12/2026",
     "locale": "es",
-    "output": "sistema.html",
+    "output": "2026-12-28.html",
     "quality_profile": "showcase",
     "repository": {
       "url": "https://github.com/NightmareFox12/partex.git",

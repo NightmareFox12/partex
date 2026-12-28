@@ -38,7 +38,7 @@ Qué está hecho, qué sigue y qué falta decidir. El alcance completo está en 
 - [x] Usan un Postgres temporal en memoria: no tocan Supabase ni Docker.
 
 ### General
-- [x] Diagrama del sistema, hecho con Archify: abrir `docs/diagramas/sistema.html` en el navegador. Muestra lo construido hasta el 28/12/2026; se regenera desde `sistema.json`.
+- [x] Diagrama del sistema al 28/12/2026, hecho con Archify: abrir `docs/diagrams/system/2026-12-28.html` en el navegador.
 - [x] Rutas con React Router: `/login`, `/app` y página 404. `/` lleva a `/app` hasta que exista la landing.
 - [x] Avisos con color (Sonner): éxito, error, información y advertencia.
 
@@ -64,6 +64,8 @@ La protección de `/app` solo decide qué pantalla se ve. Cada ruta nueva de la 
 - **Se desarrolla contra Supabase en la nube.** Supabase local, cuando el proyecto esté cerca del 80 %.
 - **Colores:** se usan los del theme de shadcn (`frontend/src/index.css`), sin pintar a mano.
 - **Pruebas:** cada módulo nuevo se entrega con las suyas en `tests/<módulo>/`.
+- **Diagramas:** uno por archivo en `docs/diagrams/<módulo>/AAAA-MM-DD.html`, con su `.json` para editarlo y la fecha en el título. Cuando un módulo cambia se crea uno nuevo; los anteriores no se tocan, son el histórico.
+- **Nombres de carpetas y archivos:** en inglés. El contenido, en español.
 - **Commits:** máximo 5 archivos por tanda, con mensajes descriptivos y sin co-autor.
 - **Cambios de base de datos:** siempre como archivo nuevo en `supabase/migrations/`; no se edita una migración ya aplicada. Supabase las aplica con cada push a `main` ("Deploy to production" activo en la integración con GitHub, directorio `.`); no se pega SQL a mano en el SQL Editor.
 
