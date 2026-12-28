@@ -1,3 +1,4 @@
+import { cn } from "cn"
 import {
   useRef,
   useState,
@@ -20,8 +21,7 @@ import {
 } from "@/components/ui/dialog"
 import { FieldGroup } from "@/components/ui/field"
 import { ApiError } from "@/lib/api"
-
-export type FieldErrors = Record<string, string>
+import type { FieldErrors } from "@/lib/form"
 
 /**
  * Diálogo con formulario. Los errores que la API asocia a un campo se muestran
@@ -35,6 +35,7 @@ export function FormDialog({
   validate,
   onSubmit,
   success,
+  size = "default",
   children,
 }: {
   trigger: ReactElement
@@ -43,6 +44,7 @@ export function FormDialog({
   validate: (data: FormData) => FieldErrors
   onSubmit: (data: FormData) => Promise<unknown>
   success: string
+  size?: "default" | "lg"
   children: (errors: FieldErrors) => ReactNode
 }) {
   const [open, setOpen] = useState(false)
@@ -54,7 +56,7 @@ export function FormDialog({
     setErrors(next)
     const [first] = Object.keys(next)
     if (first) {
-      form.current?.querySelector<HTMLInputElement>(`#${first}`)?.focus()
+      form.current?.querySelector<HTMLElement>(`#${CSS.escape(first)}`)?.focus()
     }
   }
 
@@ -95,7 +97,12 @@ export function FormDialog({
       }}
     >
       <DialogTrigger render={trigger} />
-      <DialogContent>
+      <DialogContent
+        className={cn(
+          "max-h-[calc(100svh-2rem)] overflow-y-auto",
+          size === "lg" && "sm:max-w-2xl"
+        )}
+      >
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>{description}</DialogDescription>

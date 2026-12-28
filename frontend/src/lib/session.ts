@@ -1,3 +1,4 @@
+import { accentOf } from "@/lib/accents"
 import { api, ApiError } from "@/lib/api"
 
 export type RoleId = "admin" | "cajero" | "almacenista" | "mostrador"
@@ -37,6 +38,12 @@ export const hasPermission = (
 
 export const roleNames = (session: Session) =>
   [...new Set(session.assignments.map((a) => a.role))].join(", ")
+
+/** El primer rol con color decide el de la interfaz; null usa el theme. */
+export function sessionAccent(session: Session | null) {
+  const colors = session?.assignments.map((a) => accentOf(a.theme_color))
+  return colors?.find((color) => color !== "none") ?? null
+}
 
 // API -------------------------------------------------------------------
 
