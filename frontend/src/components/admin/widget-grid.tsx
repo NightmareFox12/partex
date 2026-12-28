@@ -72,7 +72,7 @@ function SortableWidget({ widget }: { widget: Widget }) {
         ref={setActivatorNodeRef}
         variant="ghost"
         size="icon-xs"
-        className="absolute end-1 top-1 cursor-grab touch-none text-muted-foreground"
+        className="absolute inset-e-1 top-1 cursor-grab touch-none text-muted-foreground"
         {...attributes}
         {...listeners}
         aria-label={`Mover ${widget.title}`}
