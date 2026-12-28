@@ -3,11 +3,10 @@
 Qué está hecho, qué sigue y qué falta decidir. El alcance completo está en [PLAN.md](PLAN.md).
 
 **Última actualización:** 28/12/2026
-**Etapa actual:** Fase 1. Parte visual lista, base de datos creada y API en Rust conectada. Login real funcionando.
+**Etapa actual:** Fase 1. Parte visual lista, base de datos creada y API en Rust conectada. Login y sucursales funcionan con datos reales.
 
 ## Siguiente paso
 
-- [ ] Pantalla de sucursales y depósitos, con datos reales de la API.
 - [ ] Pantalla de usuarios y roles, con el diálogo para crear y clonar roles con color.
 
 ## Hecho
@@ -22,6 +21,11 @@ Qué está hecho, qué sigue y qué falta decidir. El alcance completo está en 
 - [x] 4 tarjetas de resumen, 6 gráficas y tabla de repuestos por reponer, con período de 7 o 30 días.
 - [x] Arrastrar para ordenar, en dos zonas que no se mezclan. Incluye aviso, ayuda en "?" y restablecer.
 
+### Sucursales y depósitos (`/app/branches`)
+- [x] Ver, crear, editar y desactivar, con datos reales. No se borran, para conservar el historial.
+- [x] Quien tiene el rol en una sola sucursal solo ve y edita esa. Crear sucursales exige el permiso en todas.
+- [x] No aparece con **Simular Login**: esa sesión no existe en la API. Hay que entrar con una cuenta de [CUENTAS.md](CUENTAS.md).
+
 ### Base de datos
 - [x] Primera migración aplicada en Supabase desde GitHub: sucursales, depósitos, usuarios, roles y permisos. Las tablas nacen cerradas para la API pública (RLS sin políticas).
 - [x] `.env` ignorado por git.
@@ -34,12 +38,13 @@ Qué está hecho, qué sigue y qué falta decidir. El alcance completo está en 
 - [x] Recarga automática: correr `bacon` dentro de `backend/`.
 
 ### Pruebas (`tests/`)
-- [x] Una sola carpeta para web, API y base de datos, dividida por módulo. 38 pruebas de login, sesiones, rutas, panel y roles. Cómo correrlas y dónde va cada una: [tests/README.md](tests/README.md).
+- [x] Una sola carpeta para web, API y base de datos, dividida por módulo. 58 pruebas de login, sesiones, rutas, panel, sucursales y roles. Cómo correrlas y dónde va cada una: [tests/README.md](tests/README.md).
 - [x] Usan un Postgres temporal en memoria: no tocan Supabase ni Docker.
 
 ### General
 - [x] Diagrama del sistema al 28/12/2026, hecho con Archify: abrir `docs/diagrams/system/2026-12-28.html` en el navegador.
 - [x] Rutas con React Router: `/login`, `/app` y página 404. `/` lleva a `/app` hasta que exista la landing.
+- [x] El menú muestra solo las pantallas que permite el rol. Si la sesión termina, vuelve al login.
 - [x] Avisos con color (Sonner): éxito, error, información y advertencia.
 
 ## Provisional: hay que reemplazarlo
@@ -52,7 +57,7 @@ Qué está hecho, qué sigue y qué falta decidir. El alcance completo está en 
 
 **Sobre el puerto 6543:** se usa porque la red de desarrollo corta el 5432. Con la configuración normal de SQLx mezcló resultados entre consultas en una prueba de carga. Por eso, en este puerto la API usa una sola conexión y no guarda consultas preparadas: así no mezcló ninguna, pero es más lenta y con mucha carga puede dar error. La versión de producción (`--release`) no arranca con él.
 
-La protección de `/app` solo decide qué pantalla se ve. Cada ruta nueva de la API debe exigir la sesión (`CurrentUser`) y revisar el permiso; falta crear ese control de permisos.
+La protección de `/app` solo decide qué pantalla se ve. Cada ruta nueva de la API debe exigir la sesión (`CurrentUser`) y revisar el permiso con `user.require(&pool, "modulo.accion")`, que devuelve en qué sucursales vale; la consulta debe filtrar por ellas. Ejemplo: `backend/src/branches.rs`.
 
 ## Decisiones tomadas
 

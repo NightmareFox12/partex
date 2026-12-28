@@ -5,6 +5,7 @@ Todas las pruebas de la web, la API y la base de datos viven aquí, divididas po
 ```
 tests/
 ├── auth/         Login y sesiones
+├── branches/     Sucursales y depósitos
 ├── dashboard/    Panel admin
 ├── database/     Permisos, roles y seguridad de las tablas
 ├── navigation/   Rutas, accesos y 404
