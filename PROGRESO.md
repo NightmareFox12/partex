@@ -33,6 +33,10 @@ Qué está hecho, qué sigue y qué falta decidir. El alcance completo está en 
 - [x] Comandos para crear usuarios y cambiar contraseñas. Cuentas de prueba en [CUENTAS.md](CUENTAS.md).
 - [x] Recarga automática: correr `bacon` dentro de `backend/`.
 
+### Pruebas (`tests/`)
+- [x] Una sola carpeta para web, API y base de datos, dividida por módulo. 38 pruebas de login, sesiones, rutas, panel y roles. Cómo correrlas y dónde va cada una: [tests/README.md](tests/README.md).
+- [x] Usan un Postgres temporal en memoria: no tocan Supabase ni Docker.
+
 ### General
 - [x] Rutas con React Router: `/login`, `/app` y página 404. `/` lleva a `/app` hasta que exista la landing.
 - [x] Avisos con color (Sonner): éxito, error, información y advertencia.
@@ -58,6 +62,7 @@ La protección de `/app` solo decide qué pantalla se ve. Cada ruta nueva de la 
 - **Edge Functions de Supabase permitidas** cuando hagan falta. Anotar aquí cada una que se cree, porque el VPS del cliente tendrá que poder ejecutarla.
 - **Se desarrolla contra Supabase en la nube.** Supabase local, cuando el proyecto esté cerca del 80 %.
 - **Colores:** se usan los del theme de shadcn (`frontend/src/index.css`), sin pintar a mano.
+- **Pruebas:** cada módulo nuevo se entrega con las suyas en `tests/<módulo>/`.
 - **Commits:** máximo 5 archivos por tanda, con mensajes descriptivos y sin co-autor.
 - **Cambios de base de datos:** siempre como archivo nuevo en `supabase/migrations/`; no se edita una migración ya aplicada. Supabase las aplica con cada push a `main` ("Deploy to production" activo en la integración con GitHub, directorio `.`); no se pega SQL a mano en el SQL Editor.
 
