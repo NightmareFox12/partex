@@ -22,7 +22,7 @@ async fn main() -> Result<(), Box<dyn Error>> {
 
     // Conexión perezosa: la API arranca aunque la base esté caída un momento.
     let pool = PgPoolOptions::new()
-        .max_connections(5)
+        .max_connections(config.max_connections)
         .acquire_timeout(Duration::from_secs(5))
         .connect_lazy_with(config.database);
 
