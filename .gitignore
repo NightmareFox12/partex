@@ -5,3 +5,8 @@
 
 # Compilados de Rust
 /backend/target/
+
+
+# Archivos temporales de la CLI de Supabase
+/supabase/.temp/
+/supabase/.branches/

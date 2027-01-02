@@ -1,4 +1,37 @@
-# Configuración de Supabase para este repo.
-# Lo que no aparece aquí usa los valores por defecto de la CLI en local.
-# En producción solo se aplican migraciones, Edge Functions y buckets.
+# Supabase local, en Docker. Se usa con `npx supabase start` desde la raíz.
+# Lo que no aparece aquí usa los valores por defecto de la CLI.
 project_id = "partex"
+
+[db]
+port = 54322
+major_version = 17
+
+# Cuentas de prueba: se cargan al crear la base y con `npx supabase db reset`.
+[db.seed]
+enabled = true
+sql_paths = ["./seed.sql"]
+
+# Panel web para ver las tablas: http://127.0.0.1:54323
+[studio]
+enabled = true
+port = 54323
+
+# Partex no usa estos servicios. Apagados gastan menos memoria; para usar uno,
+# cambiarlo a true y reiniciar Supabase.
+[auth]
+enabled = false
+
+[storage]
+enabled = false
+
+[realtime]
+enabled = false
+
+[edge_runtime]
+enabled = false
+
+[analytics]
+enabled = false
+
+[local_smtp]
+enabled = false
