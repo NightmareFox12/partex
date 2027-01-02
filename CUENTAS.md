@@ -1,6 +1,6 @@
 # Cuentas de prueba
 
-Cuentas falsas para desarrollar y presentar el MVP. Están en la base de datos de Supabase en la nube.
+Cuentas falsas para desarrollar y presentar el MVP. Están en la base local y vuelven a crearse con `npx supabase db reset` (`supabase/seed.sql`). Si cambias una aquí, cámbiala también allá.
 
 | Rol | Correo | Contraseña | Qué ve al entrar |
 |---|---|---|---|

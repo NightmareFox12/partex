@@ -35,12 +35,17 @@ Qué está hecho, qué sigue y qué falta decidir. El alcance completo está en 
 - [x] Si cambian un rol, el servidor lo aplica de inmediato y el menú se actualiza al volver a la pestaña.
 
 ### Base de datos
-- [x] Primera migración aplicada en Supabase desde GitHub: sucursales, depósitos, usuarios, roles y permisos. Las tablas nacen cerradas para la API pública (RLS sin políticas).
+- [x] Supabase local en Docker desde el 01/01/2027, solo con la base y Studio. Desde la raíz del repo, con Docker abierto:
+  - `npx supabase start` lo enciende y `npx supabase stop` lo apaga sin perder datos.
+  - `npx supabase migration up` aplica las migraciones nuevas.
+  - `npx supabase db reset` **borra todo** y rehace la base con las migraciones y las cuentas de prueba (`supabase/seed.sql`).
+  - Studio (ver las tablas): `http://127.0.0.1:54323`. Postgres: puerto `54322`.
+- [x] Migraciones con sucursales, depósitos, usuarios, roles y permisos. Las tablas nacen cerradas para la API pública (RLS sin políticas).
 - [x] `.env` ignorado por git.
 
 ### API en Rust (`backend/`)
 - [x] Servidor con Axum y Tokio. `/` y `/health` dicen si hay conexión con la base de datos.
-- [x] Conectada a Supabase en la nube. La URL va en `backend/.env`; el modelo está en `.env.example`.
+- [x] Conectada a Supabase local. La URL va en `backend/.env`; el modelo está en `.env.example`.
 - [x] Login con contraseñas Argon2id, sesión de 7 días en cookie HttpOnly y bloqueo de 5 minutos tras 5 fallos.
 - [x] Comandos para crear usuarios y cambiar contraseñas. Cuentas de prueba en [CUENTAS.md](CUENTAS.md).
 - [x] Recarga automática: correr `bacon` dentro de `backend/`.
@@ -61,9 +66,9 @@ Qué está hecho, qué sigue y qué falta decidir. El alcance completo está en 
 |---|---|---|
 | Todos los números del panel | `frontend/src/lib/demo-data.ts` | Datos de la API |
 | Orden del panel guardado en el navegador | `frontend/src/hooks/use-widget-order.ts` | Preferencia guardada en la cuenta |
-| Conexión por el puerto 6543 de Supabase | `backend/src/config.rs` | Puerto 5432 (Session pooler) |
+| Caso especial del puerto 6543 | `backend/src/config.rs` | Nada: se quita cuando las pruebas dejen de usarlo |
 
-**Sobre el puerto 6543:** se usa porque la red de desarrollo corta el 5432. Con la configuración normal de SQLx mezcló resultados entre consultas en una prueba de carga. Por eso, en este puerto la API usa una sola conexión y no guarda consultas preparadas: así no mezcló ninguna, pero es más lenta y con mucha carga puede dar error. La versión de producción (`--release`) no arranca con él.
+**Sobre el puerto 6543:** se usaba con Supabase en la nube, porque la red de desarrollo corta el 5432. La base local no lo necesita; hoy solo lo usan las pruebas. Con la configuración normal de SQLx mezcló resultados entre consultas en una prueba de carga. Por eso, en este puerto la API usa una sola conexión y no guarda consultas preparadas: así no mezcló ninguna, pero es más lenta y con mucha carga puede dar error. La versión de producción (`--release`) no arranca con él.
 
 La protección de `/app` solo decide qué pantalla se ve. Cada ruta nueva de la API debe exigir la sesión (`CurrentUser`) y revisar el permiso con `user.require(&pool, "modulo.accion")`, que devuelve en qué sucursales vale; la consulta debe filtrar por ellas. Ejemplo: `backend/src/branches.rs`.
 
@@ -74,7 +79,7 @@ La protección de `/app` solo decide qué pantalla se ve. Cada ruta nueva de la 
 - **La base de datos se puede cambiar con libertad** durante el desarrollo: borrar, editar y rehacer tablas.
 - **El login lo maneja la API en Rust**, con sesiones guardadas en la base de datos en lugar de JWT: así se pueden cerrar al instante.
 - **Edge Functions de Supabase permitidas** cuando hagan falta. Anotar aquí cada una que se cree, porque el VPS del cliente tendrá que poder ejecutarla.
-- **Se desarrolla contra Supabase en la nube.** Supabase local, cuando el proyecto esté cerca del 80 %.
+- **Se desarrolla contra Supabase local en Docker** (01/01/2027), porque el de la nube se cobra. El proyecto de la nube ya no responde.
 - **Quién puede administrar a quién:** nadie puede dar un permiso que no tiene, ni editar a alguien con más permisos, ni cambiar sus propios roles o desactivarse. Así siempre queda un administrador. El rol Admin solo cambia de color.
 - **Colores de los roles:** una lista fija que se lee bien en claro y oscuro (`frontend/src/index.css`, `frontend/src/lib/accents.ts` y `backend/src/roles.rs`).
 - **Colores:** se usan los del theme de shadcn (`frontend/src/index.css`), sin pintar a mano.
@@ -82,7 +87,7 @@ La protección de `/app` solo decide qué pantalla se ve. Cada ruta nueva de la 
 - **Diagramas:** uno por archivo en `docs/diagrams/<módulo>/AAAA-MM-DD.html`, con su `.json` para editarlo y la fecha en el título. Cuando un módulo cambia se crea uno nuevo; los anteriores no se tocan, son el histórico.
 - **Nombres de carpetas y archivos:** en inglés. El contenido, en español.
 - **Commits:** máximo 5 archivos por tanda, con mensajes descriptivos y sin co-autor.
-- **Cambios de base de datos:** siempre como archivo nuevo en `supabase/migrations/`; no se edita una migración ya aplicada. Supabase las aplica con cada push a `main` ("Deploy to production" activo en la integración con GitHub, directorio `.`); no se pega SQL a mano en el SQL Editor.
+- **Cambios de base de datos:** siempre como archivo nuevo en `supabase/migrations/`; no se edita una migración ya aplicada. Se aplican en local con `npx supabase migration up`; no se pega SQL a mano en Studio.
 
 ## Por decidir
 
@@ -95,7 +100,7 @@ La protección de `/app` solo decide qué pantalla se ve. Cada ruta nueva de la 
 
 - [ ] No crear las cuentas de prueba en la instalación de un cliente real.
 - [ ] Servir la web y la API bajo el mismo dominio y con HTTPS; sin eso, la cookie de sesión no funciona en producción.
-- [ ] Pasar la API al puerto 5432 y quitar el caso especial del 6543. Para destrabarlo en desarrollo: probar otra red o Cloudflare WARP.
+- [ ] Quitar el caso especial del puerto 6543, que hoy solo usan las pruebas.
 - [ ] Si se usan Edge Functions: definir si el VPS lleva Supabase self-hosted o si se conecta a un proyecto en la nube.
 - [ ] Configurar el hosting para que devuelva `index.html` en todas las rutas; si no, recargar en `/app` da 404.
 - [ ] Guardar las fotos de Unsplash en el proyecto si la instalación puede quedarse sin internet.
